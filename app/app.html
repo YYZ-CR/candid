@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daybook</title>
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../base.css" />
+  <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="progress.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-in">
+      <a class="brand" href="#today">daybook</a>
+      <nav class="nav" aria-label="Pages">
+        <a class="nav-link" href="#today" data-page="today">Today</a>
+        <a class="nav-link" href="#progress" data-page="progress">Progress</a>
+        <a class="nav-link" href="#sites" data-page="sites">Sites</a>
+        <a class="nav-link" href="#settings" data-page="settings">Settings</a>
+      </nav>
+    </div>
+  </header>
+  <main id="view" class="shell view"></main>
+  <script src="../lib/core.js"></script>
+  <script src="../lib/ui.js"></script>
+  <script src="today.js"></script>
+  <script src="progress.js"></script>
+  <script src="sites.js"></script>
+  <script src="settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

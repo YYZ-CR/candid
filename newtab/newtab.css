@@ -1,0 +1,144 @@
+/* The new tab. One centred column; the vertical rhythm is tied to the window
+   height so the idle layout fits 1366x768 as well as 1440x900 without the page
+   scrolling. */
+
+:root { --nt-gap: clamp(12px, 2.2vh, 22px); }
+
+.nt { min-height: 100vh; display: flex; flex-direction: column; }
+:where(.nt) p { margin: 0; }
+
+/* On the bare page there is no card, so soft controls take the card colour. */
+.nt-soft, .nt-pchip { background: var(--card); }
+.nt-knob { fill: var(--card); }
+.nt-ink { color: var(--ink); }
+
+/* ── top bar ── */
+.nt-top {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  padding: clamp(14px, 2.6vh, 24px) 40px 0;
+}
+.nt-brand { display: flex; align-items: baseline; gap: 14px; font-size: 15px; font-weight: 500; }
+.nt-topclock { font-size: 13px; font-weight: 400; }
+.nt-nav { display: flex; gap: 8px; }
+.nt-nav .btn { height: 34px; }
+
+/* The recap offer sits in the top bar's middle, over nothing, so it never
+   moves the page when it appears. */
+.nt-recap {
+  position: absolute; left: 50%; top: clamp(14px, 2.6vh, 24px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 14px; height: 34px; padding: 0 5px 0 16px;
+  border-radius: var(--radius-pill); background: var(--solid); color: var(--on-solid); font-size: 13px; white-space: nowrap;
+}
+.nt-recap-open {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 12px; border-radius: var(--radius-pill);
+  background: var(--on-solid); color: var(--solid); font-size: 12px; font-weight: 500; text-decoration: none;
+}
+
+/* ── the column ── */
+.nt-main {
+  width: min(720px, calc(100vw - 48px)); margin: 0 auto; padding-bottom: var(--nt-gap);
+  display: flex; flex-direction: column; gap: var(--nt-gap);
+}
+
+/* ── idle: greeting, clock, date ── */
+.nt-hello { text-align: center; padding-top: 6px; }
+.nt-greet { font-size: clamp(22px, 3.3vh, 30px); line-height: 1.2; color: var(--ink-2); }
+.nt-clock { font-size: clamp(76px, 12.5vh, 120px); line-height: 0.95; letter-spacing: -0.03em; }
+.nt-date { font-size: 14px; color: var(--ink-2); margin-top: 4px; }
+
+/* ── focus: the session in the clock's place ── */
+.nt-focus { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 12px; }
+.nt-focus .chip { height: 22px; font-size: 11px; }
+.nt-f-name { margin: 10px 0 0; font-size: clamp(26px, 3.8vh, 34px); line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-f-clock { font-size: clamp(110px, 18vh, 168px); line-height: 0.95; letter-spacing: -0.03em; }
+.nt-f-bar { width: min(370px, 100%); height: 4px; border-radius: 999px; background: var(--empty); overflow: hidden; margin-top: 16px; }
+.nt-f-bar i { display: block; height: 100%; background: var(--prod); border-radius: 999px; }
+.nt-f-meta { margin-top: 16px; font-size: 14px; }
+.nt-f-actions { display: flex; gap: 8px; margin-top: 16px; }
+.nt-f-actions .btn { padding: 0 18px; }
+
+.nt-allowed { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 18px; border-radius: var(--radius-pill); }
+.nt-allowed-label { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; }
+.nt-allowed-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.nt-allowed-list .chip { color: var(--ink); }
+
+/* ── search ── */
+.nt-search { position: relative; margin: 0; }
+.nt-search-icon { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.nt-search-input {
+  width: 100%; height: clamp(46px, 5.8vh, 52px); padding: 0 22px 0 50px; border: 0; border-radius: var(--radius-pill);
+  background: var(--card); color: var(--ink); font-size: 15px; outline: none;
+}
+.nt-search-input::placeholder { color: var(--ink-3); }
+.nt-search-input::-webkit-search-cancel-button { display: none; }
+
+/* ── today ── */
+.nt-today-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.nt-score { font-size: clamp(24px, 3.2vh, 28px); line-height: 1.1; }
+.nt-totals { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+/* ── the two cards ── */
+.nt-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+.nt-cards .card { min-width: 0; padding: clamp(16px, 2.2vh, 20px) 20px; }
+.nt-cards .card-head { margin-bottom: 10px; }
+.nt-cards .rule-line { margin: clamp(10px, 1.6vh, 14px) 0; }
+
+.nt-start { display: flex; flex-direction: column; gap: 8px; }
+.nt-start .field { width: 100%; }
+.nt-hint { margin: -3px 0 0 14px; }
+.nt-hint.nt-bad { color: var(--unprod-ink); }
+.nt-start-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.nt-lens { display: flex; align-items: center; gap: 6px; }
+.nt-len { border: 0; height: 28px; padding: 0 12px; }
+.nt-len[aria-pressed="true"] { background: var(--prod-tint); color: var(--prod-ink); font-weight: 500; }
+
+.nt-done-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.nt-list { list-style: none; margin: 0; padding: 0; }
+.nt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; font-size: 13px; }
+.nt-row-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-row .chip { flex: none; height: 22px; font-size: 11px; }
+.nt-rule-list .nt-row { min-height: 34px; }
+.nt-rule-list .chip:not(.chip-prod):not(.chip-unprod) { color: var(--ink-2); }
+.nt-more { margin-top: 2px; }
+.nt-empty { margin-top: 2px; }
+.nt-link { display: inline-block; margin-top: 8px; color: var(--ink); font-weight: 500; }
+
+/* Focus layout: today becomes a card beside the rules. */
+.nt-todaycard .nt-score { font-size: 24px; margin-bottom: 14px; }
+.nt-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+.nt-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* ── top sites ── */
+.nt-sites { display: flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden; }
+.nt-sites:empty { display: none; }
+.nt-cap { margin-right: 4px; }
+.nt-site { color: var(--ink-2); }
+.nt-sites .chip { gap: 7px; flex: none; }
+
+/* ── streak ── */
+.nt-streak { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.nt-streak:empty { display: none; }
+
+/* Short windows (1366x768 and the like): tighter rhythm and smaller controls,
+   so the idle layout still fits without scrolling. */
+@media (max-height: 820px) {
+  :root { --nt-gap: 12px; }
+  .nt-clock { font-size: 84px; }
+  .nt-greet { font-size: 22px; }
+  .nt-search-input { height: 44px; }
+  .nt-cards .card { padding: 14px 18px; }
+  .nt-start { gap: 6px; }
+  .nt-start .field { height: 32px; }
+  .nt-start .btn { height: 30px; }
+  .nt-len { height: 26px; }
+  .nt-cards .rule-line { margin: 10px 0; }
+  .nt-rule-list .nt-row { min-height: 30px; }
+}
+
+/* Narrow windows: the two cards stack and the page scrolls. */
+@media (max-width: 800px) {
+  .nt-top { padding-left: 24px; padding-right: 24px; }
+  .nt-cards { grid-template-columns: 1fr; }
+  .nt-recap { position: static; transform: none; }
+  .nt-top { flex-wrap: wrap; gap: 10px; }
+}

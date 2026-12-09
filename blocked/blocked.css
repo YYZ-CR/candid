@@ -1,0 +1,11 @@
+body { min-height: 100vh; display: grid; place-items: center; }
+.bl { width: min(560px, calc(100vw - 48px)); text-align: center; padding: 48px 0; }
+.bl-brand { margin: 0 0 40px; font-size: 14px; }
+.bl-title { margin: 0; font-size: 44px; line-height: 1.1; }
+.bl-domain { font-style: italic; color: var(--unprod-ink); }
+.bl-why { margin: 18px auto 32px; max-width: 440px; font-size: 15px; }
+.bl-actions { display: flex; justify-content: center; gap: 10px; }
+.bl-foot { margin-top: 28px; }
+.bl-foot a { color: var(--ink-2); }
+/* On the bare page there is no card, so the soft button takes the card colour. */
+.bl .btn:not(.btn-solid) { background: var(--card); }

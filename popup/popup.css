@@ -1,0 +1,68 @@
+/* The toolbar popup. 292px wide; Chrome caps it at 600px tall, and the worst
+   state (a session running and an unsorted site) has to fit without a
+   scrollbar, so vertical rhythm here is tighter than on the full pages. */
+
+body { width: 292px; }
+.pp { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; }
+p { margin: 0; }
+
+/* ── header ── */
+.pp-head { display: flex; justify-content: space-between; align-items: center; height: 24px; }
+.pp-brand { font-size: 14px; }
+.pp-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; margin-right: -6px; padding: 0; border: 0;
+  border-radius: var(--radius-pill); background: transparent; color: var(--ink-2);
+}
+.pp-icon:hover { background: var(--card); color: var(--ink); }
+
+/* ── today ── */
+.pp-greet { font-size: 16px; line-height: 1.2; color: var(--ink-2); }
+.pp-score { font-size: 26px; line-height: 1.15; margin-top: 2px; }
+.pp-ribbon { margin-top: 12px; }
+.pp-ribbon .ribbon { height: 10px; }
+.pp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.pp-stat { display: flex; flex-direction: column; min-width: 0; }
+.pp-stat-val { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
+.pp-stat-label { font-size: 11px; color: var(--ink-3); padding-left: 12px; }
+
+/* ── cards ── */
+.pp-card { padding: 14px; border-radius: 18px; }
+.pp-caption { font-size: 12px; color: var(--ink-2); }
+.pp-focus-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; }
+
+/* focus, idle */
+.pp-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-pill); background: var(--field); }
+.pp-seg-btn {
+  height: 22px; padding: 0 9px; border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--ink-3); font-size: 12px;
+}
+.pp-seg-btn[aria-pressed="true"] { background: var(--prod-tint); color: var(--prod-ink); font-weight: 500; }
+.pp-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.pp-input { width: 100%; }
+.pp-form svg { flex: none; }
+
+/* focus, running */
+.pp-pill { height: 22px; }
+.pp-name {
+  margin-top: 8px; font-size: 18px; line-height: 1.2; color: var(--ink-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pp-clock { font-size: 52px; line-height: 1; margin-top: 4px; letter-spacing: -0.02em; }
+.pp-bar { height: 4px; margin-top: 12px; border-radius: var(--radius-pill); background: var(--empty); overflow: hidden; }
+.pp-bar i { display: block; height: 100%; background: var(--prod); border-radius: var(--radius-pill); }
+.pp-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+/* this site */
+.pp-site-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; }
+.pp-domain { font-size: 14px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-card.is-quiet .pp-domain { font-weight: 400; }
+.pp-cat { border: 0; cursor: pointer; flex: none; }
+.pp-cat:hover { filter: brightness(0.97); }
+.pp-site-time { flex: none; }
+.pp-sort { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+/* ── footer ── */
+.pp-foot { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; min-height: 28px; }
+/* On the bare page there is no card, so the soft button takes the card colour. */
+.pp-open { background: var(--card); }

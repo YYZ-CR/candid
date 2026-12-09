@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your month</title>
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../base.css" />
+  <link rel="stylesheet" href="recap.css" />
+</head>
+<body>
+  <a class="rc-close" id="rc-close" href="../app/app.html#progress">Close</a>
+  <main class="rc">
+    <section class="rc-slide" id="rc-slide" aria-roledescription="slide" aria-live="polite" tabindex="-1">
+      <div class="rc-bars" id="rc-bars" aria-hidden="true"></div>
+      <div class="rc-top"><span class="rc-brand">daybook</span><span class="rc-month" id="rc-month"></span></div>
+      <div class="rc-content" id="rc-content"></div>
+    </section>
+    <p class="rc-hint faint small" id="rc-hint">Click, or use the arrow keys. Escape closes.</p>
+  </main>
+  <script src="../lib/core.js"></script>
+  <script src="../lib/ui.js"></script>
+  <script src="recap.js"></script>
+</body>
+</html>

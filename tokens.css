@@ -1,0 +1,113 @@
+/* Colour tokens. Tonal (Figma, round 4): no outlines, cards a shade darker
+   than the page, soft fills for buttons and chips.
+
+   Two switches on <html>, set by theme-init.js before first paint:
+     data-paper  linen (default) | fog | clay   paper tones, unlocked by streaks
+     data-mode   light | night                  night is a setting for everyone
+   Fills and text are separate: --prod and --unprod are fills; the -ink pairs are
+   the readable text colours on a tint. */
+
+:root,
+:root[data-paper="linen"] {
+  --bg: #F3F1EB;
+  --card: #E9E5DC;
+  --line: #DDD8CC;
+  --empty: #DED9CE;
+  --neut: #CFC7B7;
+}
+
+:root[data-paper="fog"] {
+  --bg: #F1F3F4;
+  --card: #E3E8EA;
+  --line: #D5DCDF;
+  --empty: #D9DFE2;
+  --neut: #C5CDD2;
+}
+
+:root[data-paper="clay"] {
+  --bg: #F6EFEA;
+  --card: #ECE0D7;
+  --line: #E0D0C4;
+  --empty: #E5D6CB;
+  --neut: #D6C4B6;
+}
+
+:root {
+  --ink: #2A2925;
+  --ink-2: #67635B;
+  /* Darker than the mock's #8E897F, which measured about 3:1 on the page. */
+  --ink-3: #78736A;
+
+  --prod: #6E9B7A;
+  --unprod: #D07A5E;
+
+  --prod-tint: #D9E5DA;
+  --prod-ink: #46704F;
+  --unprod-tint: #F0D8CC;
+  --unprod-ink: #AE5338;
+
+  /* Shades for the year grid, empty to most focused. */
+  --lv0: var(--empty);
+  --lv1: #C7D5C6;
+  --lv2: #A3BEA8;
+  --lv3: #7FA58A;
+  --lv4: #577F63;
+
+  --field: var(--bg);          /* an input or chip sitting on a card */
+  --solid: var(--ink);         /* the one dark button */
+  --on-solid: var(--bg);
+
+  --radius-card: 22px;
+  --radius-pill: 999px;
+
+  --serif: 'Instrument Serif', Georgia, serif;
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  color-scheme: light;
+}
+
+:root[data-mode="night"] {
+  --bg: #1A1916;
+  --card: #24231F;
+  --line: #34322C;
+  --empty: #2F2D28;
+  --neut: #5C584F;
+
+  --ink: #ECE8DF;
+  --ink-2: #ADA79B;
+  --ink-3: #8E897F;
+
+  --prod: #7FAE8B;
+  --unprod: #DD8668;
+  --prod-tint: #26342A;
+  --prod-ink: #9CC7A8;
+  --unprod-tint: #3F2820;
+  --unprod-ink: #EE9F84;
+
+  --lv1: #2F4535;
+  --lv2: #3F6149;
+  --lv3: #5A8A67;
+  --lv4: #8CC09A;
+
+  --field: #1E1D1A;
+  --solid: #ECE8DF;
+  --on-solid: #1A1916;
+
+  color-scheme: dark;
+}
+
+/* The paper earned still shows at night: a cooler or warmer charcoal. */
+:root[data-mode="night"][data-paper="fog"] {
+  --bg: #16191B;
+  --card: #1F2326;
+  --line: #2E3337;
+  --empty: #2A2F33;
+  --field: #1A1D20;
+}
+:root[data-mode="night"][data-paper="clay"] {
+  --bg: #1C1714;
+  --card: #27201C;
+  --line: #3A302A;
+  --empty: #332A24;
+  --field: #201A17;
+}

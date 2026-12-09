@@ -1,0 +1,10 @@
+node_modules/
+test-results/
+*.zip
+.DS_Store
+Thumbs.db
+
+# Browsing data: backups exported from the extension, and the import test's files
+daybook-backup-*.json
+parrot-*.json
+tests/browser/*.json

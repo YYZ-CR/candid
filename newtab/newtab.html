@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>New tab</title>
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../base.css" />
+  <link rel="stylesheet" href="newtab.css" />
+</head>
+<body>
+  <div class="nt" id="nt" data-layout="idle">
+    <header class="nt-top">
+      <p class="nt-brand"><span>daybook</span><span class="nt-topclock muted num" id="nt-topclock" hidden></span></p>
+      <p class="nt-recap" id="nt-recap" hidden>
+        <span id="nt-recap-text">Your recap is ready</span>
+        <a class="nt-recap-open" id="nt-recap-open" href="../recap/recap.html">Open</a>
+      </p>
+      <nav class="nt-nav" aria-label="Daybook">
+        <button class="btn nt-soft" id="nt-dash" type="button">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="1.5" width="4.25" height="4.25" rx="1"/><rect x="8.25" y="1.5" width="4.25" height="4.25" rx="1"/><rect x="1.5" y="8.25" width="4.25" height="4.25" rx="1"/><rect x="8.25" y="8.25" width="4.25" height="4.25" rx="1"/></svg>
+          Dashboard
+        </button>
+        <button class="btn icon-btn nt-soft" id="nt-settings" type="button" aria-label="Settings" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M2 5h12M2 11h12"/><circle class="nt-knob" cx="10.5" cy="5" r="1.8"/><circle class="nt-knob" cx="5.5" cy="11" r="1.8"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="nt-main">
+      <section class="nt-hello" id="nt-hello">
+        <p class="serif italic nt-greet" id="nt-greet">&nbsp;</p>
+        <p class="serif nt-clock num" id="nt-clock">&nbsp;</p>
+        <p class="nt-date" id="nt-date">&nbsp;</p>
+      </section>
+
+      <section class="nt-focus" id="nt-focus" hidden aria-label="Focus session">
+        <span class="chip" id="nt-f-pill">Focus</span>
+        <h1 class="serif italic nt-f-name" id="nt-f-name"></h1>
+        <p class="serif nt-f-clock num" id="nt-f-clock" role="timer">0:00</p>
+        <div class="nt-f-bar" aria-hidden="true"><i id="nt-f-fill"></i></div>
+        <p class="nt-f-meta muted" id="nt-f-meta"></p>
+        <div class="nt-f-actions">
+          <button class="btn btn-solid" id="nt-f-pause" type="button">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1" width="2.5" height="8" rx="0.6"/><rect x="6" y="1" width="2.5" height="8" rx="0.6"/></svg>
+            Pause
+          </button>
+          <button class="btn btn-solid" id="nt-f-resume" type="button" hidden>
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.5 1.2v7.6L8.8 5z"/></svg>
+            Resume
+          </button>
+          <button class="btn btn-danger nt-soft" id="nt-f-end" type="button">End</button>
+        </div>
+      </section>
+
+      <section class="card nt-allowed" id="nt-allowed" hidden aria-label="Allowed sites">
+        <span class="nt-allowed-label muted small">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="5.25" width="8" height="5.5" rx="1.2"/><path d="M4 5.25V3.75a2 2 0 0 1 4 0v1.5"/></svg>
+          Allowed
+        </span>
+        <span class="nt-allowed-list" id="nt-allowed-list"></span>
+      </section>
+
+      <form class="nt-search" id="nt-search" role="search">
+        <svg class="nt-search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14"/></svg>
+        <input class="nt-search-input" id="nt-search-input" type="search" name="q" placeholder="Search the web" aria-label="Search the web" autocomplete="off" autofocus />
+      </form>
+
+      <section class="nt-today" id="nt-today" aria-label="Today"></section>
+
+      <div class="nt-cards" id="nt-cards">
+        <section class="card nt-now" id="nt-now" aria-label="Now">
+          <div class="card-head"><span>Now</span><span>nothing running</span></div>
+          <form class="nt-start" id="nt-start">
+            <input class="field" id="nt-start-name" type="text" maxlength="80" placeholder="What are you working on?" aria-label="What are you working on?" autocomplete="off" />
+            <input class="field" id="nt-start-allow" type="text" placeholder="Allowed sites" aria-label="Allowed sites" aria-describedby="nt-start-hint" autocomplete="off" />
+            <p class="nt-hint faint tiny" id="nt-start-hint">Optional. Leave it empty and nothing is blocked.</p>
+            <div class="nt-start-row">
+              <div class="nt-lens" role="group" aria-label="Length in minutes">
+                <button class="chip nt-len" type="button" data-min="25" aria-pressed="true">25</button>
+                <button class="chip nt-len" type="button" data-min="45" aria-pressed="false">45</button>
+                <button class="chip nt-len" type="button" data-min="60" aria-pressed="false">60</button>
+                <span class="faint tiny">min</span>
+              </div>
+              <button class="btn btn-solid" id="nt-start-go" type="submit">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.5 1.2v7.6L8.8 5z"/></svg>
+                Start focus
+              </button>
+            </div>
+          </form>
+          <hr class="rule-line" />
+          <div class="nt-done" id="nt-done"></div>
+        </section>
+
+        <section class="card nt-todaycard" id="nt-todaycard" hidden aria-label="Today"></section>
+
+        <section class="card nt-rules" id="nt-rules" aria-label="Rules today"></section>
+      </div>
+
+      <section class="nt-sites" id="nt-sites" aria-label="Top sites"></section>
+      <section class="nt-streak" id="nt-streak" aria-label="Streak"></section>
+    </main>
+  </div>
+  <script src="../lib/core.js"></script>
+  <script src="../lib/ui.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

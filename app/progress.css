@@ -1,0 +1,166 @@
+/* The Progress page. Every rule is scoped under .pg-progress, because all app
+   pages share one document. The month picture (.month-pic) is also drawn by the
+   recap, which styles its own copy. */
+
+/* ── header: the layout is the shell's .page-head; only the recap pill is ours ── */
+.pg-progress .pp-head { align-items: center; }
+.pg-progress .pp-ready {
+  display: inline-flex; align-items: center; gap: 14px; padding: 6px 6px 6px 20px;
+  border-radius: var(--radius-pill); background: var(--solid); color: var(--on-solid); font-size: 14px; white-space: nowrap;
+}
+.pg-progress .pp-ready-open {
+  display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: var(--radius-pill);
+  background: var(--on-solid); color: var(--solid); font-weight: 500; text-decoration: none; font-size: 13px;
+}
+
+/* ── the two cards ── */
+.pg-progress .pp-row { display: grid; grid-template-columns: 468px minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
+.pg-progress .card { padding: 24px; }
+@media (max-width: 1100px) { .pg-progress .pp-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── weekly streak ── */
+.pg-progress .pp-streak-title { margin: 8px 0 6px; font-size: 40px; line-height: 1.05; }
+.pg-progress .pp-explain { margin: 0 0 18px; color: var(--ink-2); font-size: 14px; }
+.pg-progress .pp-sub { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--ink-2); margin-bottom: 10px; }
+.pg-progress .pp-tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.pg-progress .pp-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  height: 58px; border-radius: 12px; background: var(--field); color: var(--ink-3); font-size: 11px;
+}
+.pg-progress .pp-tile-top { height: 16px; display: flex; align-items: center; justify-content: center; }
+.pg-progress .pp-tile-day { font-weight: 500; }
+.pg-progress .pp-tile.met { background: var(--prod); color: var(--bg); }
+.pg-progress .pp-tile.today { background: var(--field); box-shadow: inset 0 0 0 1.5px var(--prod); color: var(--ink); }
+.pg-progress .pp-tile.today .pp-tile-pct { color: var(--prod-ink); font-size: 12px; font-weight: 500; }
+.pg-progress .pp-tile.met.is-today { box-shadow: inset 0 0 0 2px var(--prod-ink); }
+.pg-progress .pp-tile.future { background: color-mix(in srgb, var(--field) 55%, var(--card)); }
+.pg-progress .pp-tile.future .ic { color: var(--ink-3); opacity: 0.6; }
+.pg-progress .pp-tile.future .pp-tile-day { color: var(--ink-3); opacity: 0.8; }
+.pg-progress .pp-tile.missed .pp-tile-day { color: var(--ink-2); }
+.pg-progress .pp-status { margin: 14px 0 0; font-size: 13px; color: var(--ink-2); }
+
+.pg-progress .pp-foot { margin: 0; }
+
+.pg-progress .pp-paper-row { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 10px; }
+.pg-progress .pp-paper-name { flex: 1; }
+.pg-progress .pp-paper-togo { font-size: 12px; }
+/* A swatch is a picture of the paper itself, so it keeps its colours in night mode. */
+.pg-progress .pp-swatch { width: 20px; height: 20px; border-radius: 6px; flex: none; }
+.pg-progress .pp-swatch.sw-linen { background: #F3F1EB; box-shadow: inset 0 0 0 1px #DDD8CC; }
+.pg-progress .pp-swatch.sw-fog { background: #F1F3F4; box-shadow: inset 0 0 0 1px #D5DCDF; }
+.pg-progress .pp-swatch.sw-clay { background: #F6EFEA; box-shadow: inset 0 0 0 1px #E0D0C4; }
+.pg-progress .pp-bar { height: 4px; border-radius: 999px; background: var(--empty); overflow: hidden; margin-bottom: 10px; }
+.pg-progress .pp-bar i { display: block; height: 100%; background: var(--prod); border-radius: 999px; }
+
+/* ── rules ── */
+.pg-progress .pp-rules-card { display: flex; flex-direction: column; }
+.pg-progress .pp-rule-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) 136px 52px 84px; align-items: center; column-gap: 16px;
+}
+.pg-progress .pp-rule-cols { font-size: 11px; color: var(--ink-3); padding: 4px 0 10px; border-bottom: 1px solid var(--line); }
+.pg-progress .pp-marks { display: grid; grid-template-columns: repeat(7, 16px); gap: 4px; justify-content: start; }
+.pg-progress .pp-rule-cols .pp-marks span { text-align: center; }
+.pg-progress .pp-rule-cols .pp-marks .is-today { color: var(--ink); font-weight: 500; }
+.pg-progress .pp-col-block { display: flex; justify-content: center; }
+.pg-progress .pp-col-today { display: flex; justify-content: flex-end; text-align: right; }
+.pg-progress .pp-rules { list-style: none; margin: 0; padding: 0; }
+.pg-progress .pp-rule { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.pg-progress .pp-rule-empty { padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.pg-progress .pp-rule-name { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; }
+.pg-progress .pp-rule-sub { margin-top: 3px; }
+.pg-progress .pp-use { width: 156px; height: 3px; border-radius: 999px; background: var(--empty); margin-top: 8px; overflow: hidden; }
+.pg-progress .pp-use i { display: block; height: 100%; background: var(--unprod); }
+
+.pg-progress .mk {
+  width: 16px; height: 16px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  background: var(--field); opacity: 0.6;
+}
+.pg-progress .mk.kept { background: var(--prod); color: var(--bg); opacity: 1; }
+.pg-progress .mk.missed { background: var(--unprod-tint); color: var(--unprod-ink); opacity: 1; }
+.pg-progress .mk.open { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-3); opacity: 1; }
+.pg-progress .mk.none { opacity: 1; background: var(--empty); }
+
+.pg-progress .pp-switch { transform: scale(0.85); }
+.pg-progress .pp-remove {
+  display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); opacity: 0;
+}
+.pg-progress .pp-rule:hover .pp-remove,
+.pg-progress .pp-rule:focus-within .pp-remove { opacity: 1; }
+.pg-progress .pp-remove:hover { background: var(--field); color: var(--unprod-ink); }
+
+.pg-progress .pp-form-wrap { margin-top: 20px; }
+.pg-progress .pp-form {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 10px 10px 18px;
+  border-radius: 18px; background: var(--field);
+}
+/* Inside the field-coloured row the controls take the card colour. */
+.pg-progress .pp-form .field { background: var(--card); height: 34px; }
+.pg-progress .pp-f-kind { width: 150px; }
+.pg-progress .pp-f-site { width: 190px; }
+.pg-progress .pp-f-hour { width: 92px; }
+.pg-progress .pp-f-num { width: auto; }
+.pg-progress .pp-f-slot { display: contents; }
+.pg-progress .pp-f-new { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-right: 4px; }
+.pg-progress .pp-f-word { font-size: 13px; color: var(--ink-2); }
+.pg-progress .pp-f-gap { flex: 1; }
+.pg-progress .pp-f-err { margin: 8px 0 0 18px; color: var(--unprod-ink); min-height: 0; }
+.pg-progress .pp-f-err:empty { display: none; }
+.pg-progress .pp-rules-card > .pp-foot { margin-top: 14px; }
+
+/* ── the year ── */
+.pg-progress .pp-year { margin-bottom: 20px; }
+.pg-progress .pp-year-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+.pg-progress .pp-year-title { margin: 0; font-size: 34px; line-height: 1; }
+.pg-progress .pp-year-hours { font-size: 14px; }
+.pg-progress .pp-year-nav { display: inline-flex; gap: 2px; align-self: center; }
+.pg-progress .pp-arrow {
+  width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink-2);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.pg-progress .pp-arrow:hover:not(:disabled) { background: var(--field); }
+.pg-progress .pp-arrow:disabled { opacity: 0.3; cursor: default; }
+.pg-progress .pp-gap { flex: 1; }
+.pg-progress .pp-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-3); }
+.pg-progress .pp-legend .yd { width: 11px; height: 11px; border-radius: 3px; }
+.pg-progress .pp-legend .yd:first-of-type { margin-left: 4px; }
+.pg-progress .pp-legend .yd:last-of-type { margin-right: 4px; }
+
+.pg-progress .pp-year-body { display: grid; grid-template-columns: 34px minmax(0, 1fr); row-gap: 8px; }
+.pg-progress .pp-year-months,
+.pg-progress .pp-year-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: 4px; }
+.pg-progress .pp-year-months { font-size: 11px; color: var(--ink-3); }
+.pg-progress .pp-year-grid { grid-template-rows: repeat(7, auto); row-gap: 4px; }
+.pg-progress .pp-year-rows { display: grid; grid-template-rows: repeat(7, 1fr); row-gap: 4px; font-size: 10px; color: var(--ink-3); }
+.pg-progress .pp-year-rows span { display: flex; align-items: center; }
+.pg-progress .yd { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--lv0); }
+.pg-progress .yd.lv1 { background: var(--lv1); }
+.pg-progress .yd.lv2 { background: var(--lv2); }
+.pg-progress .yd.lv3 { background: var(--lv3); }
+.pg-progress .yd.lv4 { background: var(--lv4); }
+.pg-progress .yd.future { background: color-mix(in srgb, var(--bg) 70%, var(--card)); }
+.pg-progress .yd.out { background: transparent; }
+.pg-progress .yd.today { box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* ── monthly recaps ── */
+.pg-progress .pp-recaps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1000px) { .pg-progress .pp-recaps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pg-progress .pp-recap {
+  display: block; padding: 18px; border-radius: 16px; background: var(--field); text-decoration: none; color: var(--ink);
+}
+.pg-progress .pp-recap:hover { filter: brightness(0.985); }
+.pg-progress .pp-recap-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.pg-progress .pp-recap-name { font-size: 26px; line-height: 1.1; }
+.pg-progress .pp-new {
+  height: 20px; padding: 0 9px; border-radius: 999px; background: var(--solid); color: var(--on-solid);
+  font-size: 11px; display: inline-flex; align-items: center;
+}
+.pg-progress .pp-recap-pic { width: 60%; min-width: 120px; }
+.pg-progress .pp-recap-pic .month-pic { display: block; width: 100%; }
+.pg-progress .pp-recap-num { margin: 12px 0 0; }
+.pg-progress .pp-recap-none { margin: 0; font-size: 13px; }
+
+.pg-progress .month-pic .mp-t { fill: var(--empty); }
+.pg-progress .month-pic .mp-p { fill: var(--prod); }
+.pg-progress .month-pic .mp-u { fill: var(--unprod); }
+.pg-progress .month-pic .mp-n { fill: var(--neut); }

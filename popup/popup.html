@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daybook</title>
+  <script src="../theme-init.js"></script>
+  <link rel="stylesheet" href="../tokens.css" />
+  <link rel="stylesheet" href="../base.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="pp">
+    <header class="pp-head">
+      <span class="pp-brand">daybook</span>
+      <button class="pp-icon" id="pp-settings" type="button" aria-label="Settings" title="Settings">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7" />
+          <circle cx="10.5" cy="4.5" r="1.5" />
+          <circle cx="5.5" cy="11.5" r="1.5" />
+        </svg>
+      </button>
+    </header>
+
+    <section class="pp-today" aria-label="Today">
+      <p class="serif italic pp-greet" id="pp-greet">&nbsp;</p>
+      <p class="serif pp-score" id="pp-score">&nbsp;</p>
+      <div class="pp-ribbon" id="pp-ribbon"></div>
+      <div class="pp-stats" id="pp-stats"></div>
+    </section>
+
+    <section class="card pp-card" id="pp-focus" aria-label="Focus"></section>
+
+    <section class="card pp-card" id="pp-site" aria-label="This site" hidden></section>
+
+    <footer class="pp-foot" id="pp-foot"></footer>
+
+    <button class="btn btn-wide pp-open" id="pp-open" type="button">Open dashboard</button>
+  </main>
+  <script src="../lib/core.js"></script>
+  <script src="../lib/ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

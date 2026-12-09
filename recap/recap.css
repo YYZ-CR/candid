@@ -1,0 +1,144 @@
+/* The monthly recap: one 400 x 712 slide centred on the page.
+
+   The coloured slides use fixed colours rather than tokens, because the tokens
+   flip in night mode (--prod-ink turns light there) and these slides keep light
+   text in both modes. Night only dims them. */
+
+:root {
+  --rc-ink-bg: #2A2925;
+  --rc-prod-bg: #4A7352;
+  --rc-unprod-bg: #AE5338;
+  --rc-deep-bg: #2F4A39;
+  --rc-light: #FFFFFF;
+  --rc-light-2: rgba(255, 255, 255, 0.82);
+  --rc-light-3: rgba(255, 255, 255, 0.3);
+}
+:root[data-mode="night"] {
+  --rc-ink-bg: #2C2B27;
+  --rc-prod-bg: #3E6446;
+  --rc-unprod-bg: #974630;
+  --rc-deep-bg: #27402F;
+  --rc-light: #F3F1EB;
+  --rc-light-2: rgba(243, 241, 235, 0.8);
+}
+
+body {
+  min-height: 100vh; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--line) 55%, var(--bg));
+}
+.rc { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 0; }
+.rc-close {
+  position: fixed; top: 20px; right: 24px; height: 32px; padding: 0 14px; border-radius: var(--radius-pill);
+  display: inline-flex; align-items: center; font-size: 13px; text-decoration: none; color: var(--ink-2); background: var(--bg);
+}
+.rc-close:hover { color: var(--ink); }
+.rc-hint { margin: 0; }
+
+/* ── the slide ── */
+.rc-slide {
+  --fg: var(--ink); --fg-2: var(--ink-2); --fg-3: var(--ink-3);
+  position: relative; display: flex; flex-direction: column;
+  width: 400px; height: min(712px, calc(100vh - 80px)); min-height: 600px;
+  padding: 18px 24px 24px; border-radius: 22px; overflow: hidden;
+  background: var(--bg); color: var(--fg); cursor: pointer; user-select: none;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.12);
+}
+.rc-slide.last { cursor: default; }
+.rc-slide:focus { outline: none; }
+.s-page { background: var(--bg); }
+.s-card { background: var(--card); }
+.s-ink, .s-prod, .s-unprod, .s-deep { --fg: var(--rc-light); --fg-2: var(--rc-light-2); --fg-3: var(--rc-light-3); }
+.s-ink { background: var(--rc-ink-bg); }
+.s-prod { background: var(--rc-prod-bg); }
+.s-unprod { background: var(--rc-unprod-bg); }
+.s-deep { background: var(--rc-deep-bg); }
+
+.rc-bars { display: flex; gap: 5px; margin-bottom: 14px; }
+.rc-bars i { flex: 1; height: 3px; border-radius: 2px; background: var(--fg); opacity: 0.22; }
+.rc-bars i.on { opacity: 1; }
+.rc-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 26px; }
+.rc-brand { font-weight: 500; }
+.rc-month { color: var(--fg-2); }
+.rc-content { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.rc-push { margin-top: auto; }
+
+/* ── type ── */
+.rc-kicker { margin: 0 0 8px; font-size: 14px; color: var(--fg-2); }
+.rc-your { margin: 0; font-size: 44px; line-height: 1; color: var(--fg-2); }
+.rc-cover { margin: 4px 0 14px; font-size: 76px; line-height: 1; letter-spacing: -0.02em; }
+.rc-h1 { margin: 0; font-size: 40px; line-height: 1.08; }
+.rc-huge { margin: 0; font-size: 132px; line-height: 0.95; letter-spacing: -0.03em; }
+.rc-say { margin: 8px 0 0; font-size: 30px; line-height: 1.15; }
+.rc-line { margin: 10px 0 0; font-size: 14px; color: var(--fg-2); }
+.rc-foot { margin: 18px 0 0; font-size: 12px; color: var(--fg-2); }
+.rc-strong { font-weight: 500; }
+
+/* ── the month picture ── */
+.rc-pic .month-pic { display: block; width: 100%; }
+.rc-pic { margin-top: 14px; }
+.rc-pic.rc-push { margin-top: auto; }
+.month-pic .mp-t { fill: var(--empty); }
+.month-pic .mp-p { fill: var(--prod); }
+.month-pic .mp-u { fill: var(--unprod); }
+.month-pic .mp-n { fill: var(--neut); }
+.s-ink .month-pic .mp-t { fill: rgba(255, 255, 255, 0.08); }
+.s-ink .month-pic .mp-p { fill: #86BC95; }
+.s-ink .month-pic .mp-u { fill: #E58E70; }
+.s-ink .month-pic .mp-n { fill: #6E6A61; }
+
+/* ── 2. six months of focus ── */
+.rc-mchart { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; height: 220px; }
+.rc-mcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+.rc-mcol i { display: block; width: 100%; border-radius: 6px 6px 2px 2px; background: var(--rc-light-3); }
+.rc-mcol.here i { background: var(--fg); }
+.rc-mval { font-size: 11px; color: var(--fg-2); }
+.rc-mcol.here .rc-mval { color: var(--fg); font-weight: 500; }
+.rc-mlab { font-size: 11px; color: var(--fg-2); }
+
+/* ── 3. best day ── */
+.rc-mid { margin: auto 0; }
+.rc-ribbon .ribbon { height: 40px; }
+.rc-rows { border-top: 1px solid var(--line); }
+.rc-row { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.rc-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.rc-row-l { font-size: 13px; color: var(--fg-2); }
+.rc-row-v { font-size: 34px; line-height: 1; }
+
+/* ── 4. focus hour ── */
+.rc-hchart { display: flex; align-items: flex-end; gap: 3px; height: 220px; border-bottom: 1px solid var(--line); }
+.rc-hchart i { flex: 1; background: var(--prod); border-radius: 3px 3px 0 0; }
+.rc-hchart i.peak { background: var(--ink); }
+.rc-haxis { color: var(--fg-3); }
+
+/* ── 5. distractions ── */
+.rc-domain { margin: 0; line-height: 1.05; word-break: break-word; }
+.rc-ulist { display: flex; flex-direction: column; gap: 18px; }
+.rc-urow-t { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 7px; }
+.rc-ubar { height: 3px; border-radius: 2px; background: var(--rc-light-3); }
+.rc-ubar i { display: block; height: 100%; border-radius: 2px; background: var(--fg); }
+
+/* ── 6. rules and streak ── */
+.rc-rule { margin-top: 0; font-size: 34px; }
+.rc-streak { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font-size: 40px; line-height: 1; }
+.rc-arrow { width: 30px; height: 15px; flex: none; }
+.rc-wbars { display: flex; gap: 6px; }
+.rc-wbars i { flex: 1; height: 6px; border-radius: 3px; background: var(--fg); max-width: 60px; }
+.rc-wbars i.old { background: var(--rc-light-3); }
+.rc-unlock {
+  display: flex; align-items: center; gap: 14px; margin-top: 28px; padding: 14px 16px;
+  border-radius: 14px; background: rgba(255, 255, 255, 0.1);
+}
+.rc-unlock-t { margin: 0; font-size: 13px; font-weight: 500; }
+.rc-unlock-s { margin: 2px 0 0; font-size: 12px; color: var(--fg-2); }
+/* A swatch is a picture of the paper itself, so it keeps its colours in night mode. */
+.rc-swatch { width: 34px; height: 34px; border-radius: 8px; flex: none; }
+.rc-swatch.sw-linen { background: #F3F1EB; }
+.rc-swatch.sw-fog { background: #E3E8EA; }
+.rc-swatch.sw-clay { background: #ECE0D7; }
+
+/* ── 7. summary ── */
+.rc-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-top: 22px; }
+.rc-fig-v { margin: 0; font-size: 28px; line-height: 1.05; }
+.rc-fig-l { margin: 2px 0 0; font-size: 11px; color: var(--fg-2); }
+.rc-end { margin-top: auto; padding-top: 18px; }
+.rc-end .btn { height: 42px; text-decoration: none; }
