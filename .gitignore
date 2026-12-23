@@ -9,3 +9,6 @@ candid-backup-*.json
 daybook-backup-*.json
 parrot-*.json
 tests/browser/*.json
+
+# Demo video renders
+tools/demo/out/

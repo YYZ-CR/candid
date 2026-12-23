@@ -117,6 +117,11 @@ Pages change focus sessions only through these; everything else they write direc
   shot at any hour; `--url` fakes the popup's active tab.
   Pages: `popup`, `newtab`, `app#today`, `app#progress`, `app#sites`, `app#settings`,
   `blocked?d=...`, `recap?m=YYYY-MM`. Exits 1 on any console or page error.
+- `tools/demo/` builds the demo video: `node tools/demo/capture.mjs` (2x plates of the real
+  extension, sample data, Spotify and Calendar mocked, plus element boxes), `node
+  tools/demo/render.mjs` (`stage.html`/`stage.js`, a pure `render(t)`, stepped at 60 fps into
+  ffmpeg; `--stills=1,6.5` for review frames), `python tools/demo/audio.py` (the synthesised
+  soundtrack, timed by `out/events.json`). Output in `tools/demo/out/`, which is not committed.
   - It loads the extension over CDP (`Extensions.loadUnpacked`) in Playwright's own
     Chromium, using the Playwright install in `../productivity-tracker`. Recent Chromium
     ignores `--load-extension` silently, and a manifest naming a missing page fails to

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Candid demo stage</title>
+<style>
+  @font-face { font-family: 'Instrument Serif'; src: url('../../fonts/instrument-serif-400.woff2') format('woff2'); font-weight: 400; font-style: normal; }
+  @font-face { font-family: 'Instrument Serif'; src: url('../../fonts/instrument-serif-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; }
+  @font-face { font-family: 'Geist'; src: url('../../fonts/geist-400.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Geist'; src: url('../../fonts/geist-500.woff2') format('woff2'); font-weight: 500; }
+  html, body { margin: 0; background: #000; }
+  #frame { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #F3F1EB; }
+  #bg, #glow, #world, #scrim, #grain, #type, #brand { position: absolute; inset: 0; }
+  #world { perspective: 2200px; perspective-origin: 960px 540px; }
+  .layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform, opacity, filter; }
+  .plate { position: absolute; left: 0; top: 0; overflow: hidden; border-radius: 22px;
+    box-shadow: 0 2px 6px rgba(42, 41, 37, 0.06), 0 30px 80px rgba(42, 41, 37, 0.16), 0 80px 160px rgba(42, 41, 37, 0.10); }
+  .plate > img.base { display: block; width: 100%; height: 100%; }
+  .ov { position: absolute; overflow: hidden; }
+  .ov > img { position: absolute; left: 0; top: 0; display: block; }
+  #scrim { pointer-events: none; }
+  #type { pointer-events: none; }
+  .hl { position: absolute; font-family: 'Instrument Serif', serif; font-weight: 400; color: #2A2925; white-space: nowrap; letter-spacing: -0.012em; line-height: 1; }
+  .hl .w { display: inline-block; will-change: transform, opacity, filter; }
+  .hl em { font-style: italic; }
+  #brand { pointer-events: none; }
+  .cursor { position: absolute; left: 0; top: 0; width: 28px; height: 28px; transform-origin: 0 0; z-index: 50; pointer-events: none; }
+  .ring { position: absolute; left: 0; top: 0; border-radius: 50%; border: 2px solid rgba(42, 41, 37, 0.55); box-sizing: border-box; z-index: 49; }
+  #grain { opacity: 0.035; mix-blend-mode: multiply; background-size: 256px 256px; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="bg"></div>
+  <div id="glow"></div>
+  <div id="world"></div>
+  <div id="scrim"></div>
+  <div id="type"></div>
+  <div id="brand"></div>
+  <div id="grain"></div>
+</div>
+<script src="stage.js"></script>
+</body>
+</html>

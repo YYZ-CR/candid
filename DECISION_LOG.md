@@ -133,6 +133,25 @@
 - The repo is renamed to candid; GitHub redirects the old URL. The local folder stays
   `daybook`: the extension ID, and so the redirect URIs and the stored history, follow it.
 
+### 10:09 UTC: Demo video *(no commit)*
+- Owner's reference (a 33 s, 1080p60 promo) for pace: a beat every 1 to 2 s, word-by-word blur
+  type, tilted UI, a cursor that clicks something in most beats. Kept Candid's own look: paper
+  tones, Instrument Serif headlines with one italic accent word, the real UI.
+- Frames are real screenshots of the extension at 2x (sample data, services mocked), composed
+  by a stage that is a pure function of time and rendered frame by frame. Rejected: a screen
+  recording (not repeatable, timing drifts), Remotion (an npm dependency for one video), the
+  reference's dark neon style (not this product).
+- Soundtrack synthesised (FM electric piano, drums, UI sounds on the stage's events), since no
+  licensed track is to hand. Unverified: nobody has listened to it yet; it was checked only
+  by loudness, waveform and spectrum.
+
+### 10:42 UTC: README redone around the demo · (this commit)
+- The README shows a looping animated WebP of the demo (2 MB, 960 px) linked to
+  `docs/demo.mp4` (19 MB). Rejected: a GIF (18 MB at 880 px, 5.6 MB only at 640 px and
+  12 fps), a `<video>` tag (GitHub plays only videos uploaded through its web editor).
+- Framed as version 2 of Parrot Productivity, much quieter. The link to the old repo is
+  dropped: that repo is private, so the link was a 404 for everyone else.
+
 ## Open
 - ~~Name: is "Daybook" final?~~ Candid.
 - ~~Which old features come across besides tracking, categories and the blocker: tasks and
@@ -142,3 +161,5 @@
 - ~~Icon: the ribbon-in-a-square mark is a placeholder drawn in code, not designed.~~ A d, by the owner.
 - Sites: hide the starter-list sites never visited? Today: drop the By hour card?
 - Figma: update the Daybook colour variables to the Tonal values, so new mocks can bind to them?
+- Friends (sign in, add friends, see each other's daily summary): on hold by the owner.
+  Agreed if resumed: Supabase, summary only (focus %, hours, goal, streak, in focus), never sites.
