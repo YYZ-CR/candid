@@ -5,6 +5,7 @@ test-results/
 Thumbs.db
 
 # Browsing data: backups exported from the extension, and the import test's files
+candid-backup-*.json
 daybook-backup-*.json
 parrot-*.json
 tests/browser/*.json

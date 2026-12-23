@@ -1,6 +1,6 @@
 // The Settings page: the goal, how the pages look, the Spotify and Google
 // Calendar connections, and the user's data (export, import, clear). Import reads both this extension's backups and the
-// old Parrot Productivity export, and takes only what Daybook has a use for.
+// old Parrot Productivity export, and takes only what Candid has a use for.
 
 (() => {
   const MODES = [['light', 'Light'], ['night', 'Night'], ['auto', 'Match system']];
@@ -41,7 +41,7 @@
     return el('div', { class: 'page settings' },
       el('header', { class: 'page-head' },
         el('div', null, el('h1', { class: 'serif page-title', text: 'Settings' }),
-          el('p', { class: 'page-date muted', text: 'Your goal, how Daybook looks, connections, and your data.' }))),
+          el('p', { class: 'page-date muted', text: 'Your goal, how Candid looks, connections, and your data.' }))),
       el('div', { class: 'settings-grid' }, goalCard(goalOf(st)), appearanceCard(st),
         ...SERVICES.map((sv) => connectionCard(sv, st[sv.key] || {})), dataCard()));
   }
@@ -109,12 +109,12 @@
   // Both use the user's own app, so the card shows the one address to register
   // with it and takes its client ID. Neither needs a secret.
   const SERVICES = [
-    { key: 'spotify', title: 'Spotify', api: () => window.DaybookSpotify,
+    { key: 'spotify', title: 'Spotify', api: () => window.CandidSpotify,
       what: 'Shows what is playing on the new tab, with play, pause and skip. Needs Spotify Premium.',
       how: ['Create an app at ', ['developer.spotify.com', 'https://developer.spotify.com/dashboard'],
         ', tick Web API, and add the address below as a redirect URI. Then paste the app\'s client ID here.'],
       on: 'Connected. The new tab shows what is playing.' },
-    { key: 'gcal', title: 'Google Calendar', api: () => window.DaybookCalendar,
+    { key: 'gcal', title: 'Google Calendar', api: () => window.CandidCalendar,
       what: 'Lists today\'s events on the new tab. Read-only.',
       how: ['In the ', ['Google Cloud console', 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com'],
         ', enable the Google Calendar API, then create an OAuth client of type Web application with the address below as an authorized redirect URI. Then paste its client ID here.'],
@@ -139,7 +139,7 @@
     // Chrome reads the manifest only when the extension is reloaded, so after an
     // update that added the identity permission the pages can run without it.
     if (!chrome.identity) {
-      card.append(el('p', { class: 'small conn-how', text: 'To finish updating Daybook, open chrome://extensions and press its reload button, then come back here.' }));
+      card.append(el('p', { class: 'small conn-how', text: 'To finish updating Candid, open chrome://extensions and press its reload button, then come back here.' }));
       return card;
     }
     const uri = chrome.identity.getRedirectURL();
@@ -222,7 +222,7 @@
       el('div', { class: 'data-row' },
         el('div', null,
           el('p', { class: 'clear-title', text: 'Backup' }),
-          el('p', { class: 'faint small', text: 'Export saves everything as a file. Import reads a Daybook file or an old Parrot Productivity backup, and never lowers a day you already have.' })),
+          el('p', { class: 'faint small', text: 'Export saves everything as a file. Import reads a Candid file or an old Parrot Productivity backup, and never lowers a day you already have.' })),
         el('div', { class: 'data-actions' },
           el('button', { class: 'btn', type: 'button', 'data-fk': 'export', text: 'Export', onclick: exportData }),
           el('button', { class: 'btn', type: 'button', 'data-fk': 'import', text: 'Import', onclick: () => file.click() }),
@@ -238,9 +238,9 @@
     // Sign-in tokens are not data, and a backup file is no place for them.
     delete all.spotify;
     delete all.gcal;
-    const payload = { app: 'daybook', version: 1, exportedAt: new Date().toISOString(), data: all };
+    const payload = { app: 'candid', version: 1, exportedAt: new Date().toISOString(), data: all };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-    const a = el('a', { href: url, download: `daybook-backup-${dateKey(new Date())}.json` });
+    const a = el('a', { href: url, download: `candid-backup-${dateKey(new Date())}.json` });
     document.body.append(a);
     a.click();
     a.remove();
@@ -262,7 +262,7 @@
       return { text: 'That file could not be read. It needs to be a backup saved as JSON.', error: true };
     }
     const src = sourceOf(parsed);
-    if (!src) return { text: 'That file is not a Daybook or Parrot Productivity backup.', error: true };
+    if (!src) return { text: 'That file is not a Candid or Parrot Productivity backup.', error: true };
     const local = await chrome.storage.local.get(null);
     const { writes, days, sites } = planImport(src, local);
     if (!Object.keys(writes).length) return { text: 'Everything in that file is already here.', error: false };
@@ -270,14 +270,15 @@
     return { text: `Imported ${days} day${days === 1 ? '' : 's'} and ${sites} site${sites === 1 ? '' : 's'}.`, error: false };
   }
 
-  // { data, daybook } or null. A Daybook export and the old extension's export
-  // both wrap storage in { app, data }; a bare storage dump is accepted too.
+  // { data, ours } or null. A Candid export (or Daybook, its old name) and the old
+  // extension's export both wrap storage in { app, data }; a bare storage dump is
+  // accepted too.
   function sourceOf(p) {
     if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
     const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
-    if (p.app === 'daybook' && isObj(p.data)) return { data: p.data, daybook: true };
-    if (p.app === 'focus' && isObj(p.data)) return { data: p.data, daybook: false };
-    if (Object.keys(p).some((k) => DAY_KEY.test(k)) || isObj(p.categories)) return { data: p, daybook: false };
+    if ((p.app === 'candid' || p.app === 'daybook') && isObj(p.data)) return { data: p.data, ours: true };
+    if (p.app === 'focus' && isObj(p.data)) return { data: p.data, ours: false };
+    if (Object.keys(p).some((k) => DAY_KEY.test(k)) || isObj(p.categories)) return { data: p, ours: false };
     return null;
   }
 
@@ -295,7 +296,7 @@
     return s;
   }
 
-  function planImport({ data, daybook }, local) {
+  function planImport({ data, ours }, local) {
     const writes = {};
     const days = new Set();
     for (const [k, v] of Object.entries(data)) {
@@ -321,7 +322,7 @@
       writes.productivitySettings = { ...(isPlain(local.productivitySettings) ? local.productivitySettings : {}), threshold: Math.round(t) };
     }
 
-    if (daybook) {
+    if (ours) {
       if (Array.isArray(data.rules)) {
         const incoming = data.rules.map(sanitizeRule).filter(Boolean);
         if (incoming.length) {
@@ -369,7 +370,7 @@
     };
   }
 
-  (window.DaybookPages ||= {}).settings = {
+  (window.CandidPages ||= {}).settings = {
     title: 'Settings',
     async mount(view) {
       root = el('div');

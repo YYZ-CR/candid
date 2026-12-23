@@ -28,7 +28,7 @@ const y = new Date(); y.setDate(y.getDate() - 1); const Y1 = dk(y);
   await tab.screenshot({ path: out('today-showall.png'), fullPage: true });
   // Routing: progress then sites, title and aria-current.
   await tab.click('.nav-link[data-page="progress"]'); await tab.waitForTimeout(300);
-  ok(await tab.title() === 'Daybook: Progress', 'title progress');
+  ok(await tab.title() === 'Candid: Progress', 'title progress');
   await tab.screenshot({ path: out('progress-fallback.png') });
   await tab.click('.nav-link[data-page="today"]'); await tab.waitForTimeout(400);
   ok((await tab.textContent('.page-title')) === 'Today', 'nav back to Today opens today');

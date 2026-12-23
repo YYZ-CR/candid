@@ -190,7 +190,7 @@
       chart, labels);
   }
 
-  (window.DaybookPages ||= {}).today = {
+  (window.CandidPages ||= {}).today = {
     title: 'Today',
     mount(view) {
       // Coming back to the page from the nav opens on today, as its name says.

@@ -111,8 +111,30 @@
   `chrome.identity` is missing, after a manifest change before Chrome reloads it.
   Rejected: nothing, since the whole page failed to load.
 
+### 09:28 UTC: Renamed Daybook to Candid *(no commit)*
+- Owner wanted a short, catchy word with a meaning, like the study app Latent. Two rounds
+  of clash checks (web and store searches, no trademark or domain check: unverified).
+  Rejected: Kairos, Horae, Lucid, Fathom, Tandem, Vivid, Umbra, Lumen, Glimmer (focus or
+  time-tracking tools already use them); Heliograph, Selvage, Gnomon (not catchy enough);
+  Sunlit, Dapple, Ardent (offered, owner chose Candid). Known: a nonprofit, a photo app and
+  an aligner brand share the name.
+- Everything renamed, globals and localStorage keys included. Kept: past log entries,
+  Figma page names, and imports of `app: 'daybook'` files (tested, with a negative control).
+- Not renamed: the local folder, since an unpacked extension's ID, and so the Spotify and
+  Google redirect URIs, follow the folder path.
+
+### 09:36 UTC: Candid branding pass: icon, Figma, GitHub · (this commit)
+- Reverses part of 09:28 (Figma names kept): owner asked for everything with the old name
+  updated. Figma wordmarks, notes, frame and page names and the colour collection now say
+  Candid. Kept: past log entries and git history (rewriting either loses the record).
+- Toolbar icon is now a lowercase c, an open ring (opening on the right, a little right of
+  centre so it sits optically centred). The pixel test also checks the opening shows the
+  tone, so an o or a d fails. Rejected: keeping the d (it stood for Daybook).
+- The repo is renamed to candid; GitHub redirects the old URL. The local folder stays
+  `daybook`: the extension ID, and so the redirect URIs and the stored history, follow it.
+
 ## Open
-- Name: is "Daybook" final?
+- ~~Name: is "Daybook" final?~~ Candid.
 - ~~Which old features come across besides tracking, categories and the blocker: tasks and
   pomodoro, to-dos, the check-in overlay, YouTube focus mode, cross-device sync?~~ The 09:53 cut.
 - ~~Weekly streak: 5 of 7 days, 4 of 7, or weekdays only?~~ 4 of 7.

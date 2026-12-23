@@ -1,15 +1,16 @@
-# Daybook
+# Candid
 
 A Chrome MV3 extension that records where browsing time goes, drawn as a day's
 timeline. It replaces Parrot Productivity (`../productivity-tracker`) with a
 smaller product: the same tracking, without the parrot, coins, cosmetics, XP or
-the pixel-art UI. "Daybook" is a working name.
+the pixel-art UI. It was called Daybook until December 2026; old Daybook
+backups still import.
 
 ## Design source
 Figma: https://www.figma.com/design/bRXuOLBcKWxmgze7p12PJj
 - Style is **A Tonal** (page "Round 4: style variations"): no outlines, cards a shade
   darker than the page, soft fills, the day as one continuous ribbon.
-- Focus mode and Night: page "Round 3: Daybook". Progress page, year grid and monthly
+- Focus mode and Night: page "Round 3: Candid". Progress page, year grid and monthly
   recap: page "Round 5: rewards (Tonal)". Where a mock shows a to-do list, that feature
   was cut; the new tab shows today's rules in its place.
 - Fonts are self-hosted in `fonts/` (OFL, licences beside them): Instrument Serif for
@@ -40,15 +41,15 @@ Figma: https://www.figma.com/design/bRXuOLBcKWxmgze7p12PJj
   alone, linked to `spotify:`. Needs Premium. `lib/spotify.js`, PKCE with the user's own client ID.
 - **Google Calendar** (optional, read-only): today's events from the calendars shown in
   Google Calendar. They share the new tab's rules card behind two text tabs (the open one
-  kept in `localStorage` as `daybook-nt-card`), and the next event is named beside today's
+  kept in `localStorage` as `candid-nt-card`), and the next event is named beside today's
   totals. Not connected, the card is "Rules today" as before. `lib/gcal.js`, Google's token
   flow with the user's own web client ID; renewed hidden while signed in to Google.
 - Both are connected in Settings, which shows the redirect URI to register
   (`chrome.identity.getRedirectURL()`). Design: Figma page "Round 6: Spotify and calendar"
   (option D and the Spotify row are the chosen ones).
-- **Toolbar icon**: a d on a rounded square coloured by today: plain ink under 10 scored
+- **Toolbar icon**: a c on a rounded square coloured by today: plain ink under 10 scored
   minutes, green at the goal, amber within 15 points below it, terracotta further below.
-  The tooltip gives the figure. `ICON_D` / `ICON_TONES` / `iconTone()` in `lib/core.js`
+  The tooltip gives the figure. `ICON_C` / `ICON_TONES` / `iconTone()` in `lib/core.js`
   are the one description; the worker draws it live (`updateIcon()`), and
   `node tools/make-icons.mjs` writes the static PNGs (the plain tone) from it.
 
@@ -59,10 +60,10 @@ Figma: https://www.figma.com/design/bRXuOLBcKWxmgze7p12PJj
 - `lib/ui.js`: page helpers (`el`, `renderRibbon`, `weekDots`, `watchTheme`,
   `computeStreak`, `readAllDays`, `flushNow`, `openApp`, ...). Read it before writing a
   page; use what is there instead of re-implementing it. The month helpers the
-  Progress tiles and the recap share are `window.DaybookMonth`, wrapped so their names
+  Progress tiles and the recap share are `window.CandidMonth`, wrapped so their names
   stay out of the global scope (classic scripts share one, and a repeated `const` throws).
-  `lib/spotify.js` and `lib/gcal.js` follow the same pattern (`window.DaybookSpotify`,
-  `window.DaybookCalendar`) and are loaded by the new tab and the app, after `lib/ui.js`.
+  `lib/spotify.js` and `lib/gcal.js` follow the same pattern (`window.CandidSpotify`,
+  `window.CandidCalendar`) and are loaded by the new tab and the app, after `lib/ui.js`.
 - **No native `<select>`, number spinner or `<datalist>`.** They open the system's own
   menu, which ignores the paper and the mode. Use `dropdown()`, `stepper()` and
   `suggestions()` from `lib/ui.js`, or a `.seg` switch for two to four choices.

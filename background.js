@@ -1,4 +1,4 @@
-// Daybook service worker: records time per site, per day and per hour.
+// Candid service worker: records time per site, per day and per hour.
 // The tracking core is ported from Parrot Productivity with its tests
 // (tests/tracking.test.mjs); see CLAUDE.md before changing flushSession().
 
@@ -565,13 +565,12 @@ function drawIcon(size, tone) {
   const g = c.getContext('2d');
   g.scale(size / 16, size / 16);
   g.fillStyle = ICON_TONES[tone];
-  g.beginPath(); g.roundRect(0, 0, 16, 16, ICON_D.corner); g.fill();
-  g.strokeStyle = ICON_D.letter;
-  g.lineWidth = ICON_D.stroke;
+  g.beginPath(); g.roundRect(0, 0, 16, 16, ICON_C.corner); g.fill();
+  g.strokeStyle = ICON_C.letter;
+  g.lineWidth = ICON_C.stroke;
   g.lineCap = 'butt';
-  const { bowl, stem } = ICON_D;
-  g.beginPath(); g.arc(bowl.cx, bowl.cy, bowl.r, 0, Math.PI * 2); g.stroke();
-  g.beginPath(); g.moveTo(stem.x, stem.y0); g.lineTo(stem.x, stem.y1); g.stroke();
+  const { ring, open } = ICON_C;
+  g.beginPath(); g.arc(ring.cx, ring.cy, ring.r, open, Math.PI * 2 - open); g.stroke();
   return g.getImageData(0, 0, size, size);
 }
 
@@ -585,8 +584,8 @@ async function updateIcon() {
   const tone = iconTone(split, goal);
   const pct = focusPct(split);
   const title = tone === 'none'
-    ? 'Daybook: not enough time scored yet today'
-    : `Daybook: ${pct}% focused today, goal ${goal}%`;
+    ? 'Candid: not enough time scored yet today'
+    : `Candid: ${pct}% focused today, goal ${goal}%`;
   try {
     if (tone !== iconShown) {
       await chrome.action.setIcon({ imageData: { 16: drawIcon(16, tone), 32: drawIcon(32, tone) } });

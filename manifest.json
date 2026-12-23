@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Daybook",
+  "name": "Candid",
   "version": "0.1.0",
   "description": "A quiet record of where your browsing time goes.",
   "icons": {

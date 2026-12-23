@@ -1,6 +1,6 @@
-// Writes icons/icon{16,32,48,128}.png: the d on its rounded square, in the plain
+// Writes icons/icon{16,32,48,128}.png: the c on its rounded square, in the plain
 // tone the toolbar shows before today has any scored time. The shape and the
-// colours come from ICON_D and ICON_TONES in lib/core.js, which the worker also
+// colours come from ICON_C and ICON_TONES in lib/core.js, which the worker also
 // draws the live toolbar icon from. Run with: node tools/make-icons.mjs
 // No dependencies: shapes are drawn with 4x4 supersampling and encoded by hand.
 // `--tone=goal` (or low, near) writes that tone instead, to icons/preview-*.png.
@@ -16,11 +16,11 @@ mkdirSync(out, { recursive: true });
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const core = createContext({ Math, Date, Number, Object, String, Array });
-runInContext(readFileSync(join(out, '..', 'lib', 'core.js'), 'utf8') + ';this.__i = { ICON_D, ICON_TONES };', core);
-const { ICON_D, ICON_TONES } = core.__i;
+runInContext(readFileSync(join(out, '..', 'lib', 'core.js'), 'utf8') + ';this.__i = { ICON_C, ICON_TONES };', core);
+const { ICON_C, ICON_TONES } = core.__i;
 const toneArg = (process.argv.find((a) => a.startsWith('--tone=')) || '').slice(7);
 const tone = ICON_TONES[toneArg] ? toneArg : 'none';
-const BG = hex(ICON_TONES[tone]), LETTER = hex(ICON_D.letter);
+const BG = hex(ICON_TONES[tone]), LETTER = hex(ICON_C.letter);
 
 // Inside a rounded rectangle.
 function inRound(x, y, x0, y0, x1, y1, r) {
@@ -32,11 +32,11 @@ function inRound(x, y, x0, y0, x1, y1, r) {
 // x and y run 0 to 1 across the icon; the shapes are in a 16-unit box.
 function colourAt(x, y) {
   x *= 16; y *= 16;
-  if (!inRound(x, y, 0, 0, 16, 16, ICON_D.corner)) return null;
-  const { bowl, stem, stroke } = ICON_D, h = stroke / 2;
-  const ring = Math.abs(Math.hypot(x - bowl.cx, y - bowl.cy) - bowl.r) <= h;
-  const bar = Math.abs(x - stem.x) <= h && y >= stem.y0 && y <= stem.y1;
-  return ring || bar ? LETTER : BG;
+  if (!inRound(x, y, 0, 0, 16, 16, ICON_C.corner)) return null;
+  const { ring, open, stroke } = ICON_C, h = stroke / 2;
+  const onRing = Math.abs(Math.hypot(x - ring.cx, y - ring.cy) - ring.r) <= h;
+  const inGap = Math.abs(Math.atan2(y - ring.cy, x - ring.cx)) < open;
+  return onRing && !inGap ? LETTER : BG;
 }
 
 function png(size) {

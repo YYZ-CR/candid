@@ -1,5 +1,5 @@
 // The dashboard shell: a hash router over the page scripts. Each page registers
-// itself on window.DaybookPages as { title, mount(view), unmount() } and owns
+// itself on window.CandidPages as { title, mount(view), unmount() } and owns
 // its own storage listener. This file only swaps them.
 
 (() => {
@@ -17,14 +17,14 @@
     const key = keyFromHash();
     if (current && current.key === key) return;
     if (current?.page?.unmount) {
-      try { current.page.unmount(); } catch (e) { console.error('Daybook: unmount failed', e); }
+      try { current.page.unmount(); } catch (e) { console.error('Candid: unmount failed', e); }
     }
     view.replaceChildren();
     window.scrollTo(0, 0);
 
-    const page = (window.DaybookPages || {})[key];
+    const page = (window.CandidPages || {})[key];
     current = { key, page };
-    document.title = `Daybook: ${page?.title || TITLES[key]}`;
+    document.title = `Candid: ${page?.title || TITLES[key]}`;
     for (const a of document.querySelectorAll('.nav-link')) {
       if (a.dataset.page === key) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -42,7 +42,7 @@
   }
 
   function failed(key, e) {
-    console.error(`Daybook: the ${key} page failed to load`, e);
+    console.error(`Candid: the ${key} page failed to load`, e);
     if (current?.key !== key) return;
     view.append(el('p', { class: 'page-note muted', text: 'This page could not load. Reloading the tab may help.' }));
   }

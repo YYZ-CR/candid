@@ -3,7 +3,7 @@
 // from chrome.storage, which is the source of truth but answers too late.
 (function () {
   let t = null;
-  try { t = JSON.parse(localStorage.getItem('daybook-theme')); } catch (_) {}
+  try { t = JSON.parse(localStorage.getItem('candid-theme')); } catch (_) {}
   const paper = t && ['linen', 'fog', 'clay'].includes(t.paper) ? t.paper : 'linen';
   let mode = t && t.mode;
   if (mode === 'auto') mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'light';

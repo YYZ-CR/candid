@@ -158,7 +158,7 @@
       seg, remove);
   }
 
-  (window.DaybookPages ||= {}).sites = {
+  (window.CandidPages ||= {}).sites = {
     title: 'Sites',
     mount(view) {
       root = el('div');

@@ -4,7 +4,7 @@
 
 (async () => {
   watchTheme();
-  const M = window.DaybookMonth;
+  const M = window.CandidMonth;
   const { MONTHS, WEEKDAYS } = M;
   const SVGNS = 'http://www.w3.org/2000/svg';
   const BACK = '../app/app.html#progress';
@@ -49,7 +49,7 @@
     slides.push(() => ({ cls: 's-page', body: [
       T('p', 'rc-kicker', 'Your month'),
       T('h1', 'serif rc-h1', `Nothing recorded in ${monthName}.`),
-      T('p', 'rc-line muted', 'Daybook keeps a recap for every month it has seen some browsing.'),
+      T('p', 'rc-line muted', 'Candid keeps a recap for every month it has seen some browsing.'),
       el('div', { class: 'rc-end' }, el('a', { class: 'btn btn-solid btn-wide', href: BACK, text: 'Done' })),
     ] }));
   } else {

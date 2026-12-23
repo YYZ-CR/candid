@@ -1,7 +1,8 @@
-# Daybook
+# Candid
 
 A Chrome extension that records where your browsing time goes and draws it as a
-day's timeline, midnight to midnight.
+day's timeline, midnight to midnight. Candid as in honest and unposed: the day as it
+was, not as you meant it to go.
 
 It is a variation of my earlier extension, Parrot Productivity
 ([productivity-extension](https://github.com/YYZ-CR/productivity-extension)): the same

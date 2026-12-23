@@ -378,7 +378,7 @@ document.addEventListener('visibilitychange', () => {
 // nothing playing, no answer) it is the Spotify mark alone, which opens the app.
 // Polled every few seconds while the tab is shown, since Spotify does not push
 // changes.
-const Spotify = window.DaybookSpotify;
+const Spotify = window.CandidSpotify;
 const ICONS = {
   previous: '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="1" y="1.2" width="1.6" height="7.6" rx="0.5"/><path d="M9 1.2v7.6L3.2 5z"/></svg>',
   next: '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1 1.2v7.6L6.8 5z"/><rect x="7.4" y="1.2" width="1.6" height="7.6" rx="0.5"/></svg>',
@@ -463,11 +463,11 @@ async function press(what) {
 // choice kept between visits. The next event is also named beside today's
 // totals. Without a calendar connected the card is the rules, as before.
 // Fetched every five minutes; the minute tick moves "now" through the list.
-const Calendar = window.DaybookCalendar;
+const Calendar = window.CandidCalendar;
 let cal = null;          // { events } | { reconnect } | null
 let calAt = 0;
 let calTimer = null;
-let cardTab = localStorage.getItem('daybook-nt-card') === 'rules' ? 'rules' : 'calendar';
+let cardTab = localStorage.getItem('candid-nt-card') === 'rules' ? 'rules' : 'calendar';
 
 function cardHead(title, count) {
   const head = el('div', { class: 'card-head' });
@@ -477,7 +477,7 @@ function cardHead(title, count) {
       const b = el('button', { class: 'nt-tab', type: 'button', 'aria-pressed': String(cardTab === key), text: label });
       b.addEventListener('click', () => {
         cardTab = key;
-        try { localStorage.setItem('daybook-nt-card', key); } catch (_) {}
+        try { localStorage.setItem('candid-nt-card', key); } catch (_) {}
         render();
       });
       return b;

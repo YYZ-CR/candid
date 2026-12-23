@@ -29,7 +29,7 @@ const old = { app: 'focus', schemaVersion: 1, exportedAt: new Date().toISOString
   'hourly_2019-03-06': { 25: { 'a.com': 5 } },                    // hour 25: rejected
   categories: { 'example.org': 'productive', 'youtube.com': 'productive', 'bad.com': 'weird' },
   productivitySettings: { threshold: 70, bankEnabled: true },
-  rules: [{ kind: 'before', site: 'x.com', hour: 9 }],            // only taken from a Daybook file
+  rules: [{ kind: 'before', site: 'x.com', hour: 9 }],            // only taken from a Candid file
   appearance: { paper: 'clay', mode: 'night' },
 } };
 const oldPath = join(here, 'old-backup.json');
@@ -65,11 +65,11 @@ ok(JSON.stringify(await get(null)) === snap, 'second import changed nothing');
 
 // Export, then clear, then import the export back.
 const [dl] = await Promise.all([tab.waitForEvent('download'), tab.click('[data-fk="export"]')]);
-ok(dl.suggestedFilename() === `daybook-backup-${day(0)}.json`, 'export filename ' + dl.suggestedFilename());
+ok(dl.suggestedFilename() === `candid-backup-${day(0)}.json`, 'export filename ' + dl.suggestedFilename());
 const expPath = join(here, 'export.json');
 await dl.saveAs(expPath);
 const exp = JSON.parse(readFileSync(expPath, 'utf8'));
-ok(exp.app === 'daybook' && !('_session' in exp.data) && exp.data.rules?.length === 4, 'export shape');
+ok(exp.app === 'candid' && !('_session' in exp.data) && exp.data.rules?.length === 4, 'export shape');
 
 await tab.click('[data-fk="clear"]');
 ok((await tab.textContent('.clear-row')).includes('Delete all history? This cannot be undone.'), 'confirm step shown');
@@ -84,12 +84,14 @@ ok(daysLeft.length === 0 && !('focusHistory' in st), 'history cleared, left: ' +
 ok(st.rules?.length === 4 && st.categories && st.productivitySettings?.threshold === 70, 'settings and rules kept');
 console.log('clear:', await tab.textContent('.data-msg'));
 
-// Change the paper in the export so the Daybook-only keys are visibly taken.
+// Change the paper in the export so the Candid-only keys are visibly taken.
+// Marked as a Daybook file, the old name, which must still be read as one of ours.
+exp.app = 'daybook';
 exp.data.appearance = { paper: 'fog', mode: 'light' };
 exp.data.rules.push({ id: 'zz', kind: 'limit', site: 'reddit.com', minutes: 9999 }); // invalid minutes: dropped
 writeFileSync(expPath, JSON.stringify(exp));
 msg = await importFile(expPath);
-console.log('daybook import:', msg);
+console.log('candid import:', msg);
 st = await get(null);
 const expDays = new Set(Object.keys(exp.data).filter((k) => /^(tracking|hourly)_/.test(k)).map((k) => k.slice(-10))).size;
 ok(msg.startsWith(`Imported ${expDays} days`), `restored all ${expDays} days`);

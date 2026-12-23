@@ -1,13 +1,13 @@
 // The Progress page: the weekly streak, the user's rules, the year grid and the
 // monthly recaps. Everything is computed from history on read.
 //
-// The month helpers come from DaybookMonth in lib/ui.js, shared with the recap,
+// The month helpers come from CandidMonth in lib/ui.js, shared with the recap,
 // so the tiles here and the recap's slides cannot disagree about a month.
 
 (() => {
   const SVGNS = 'http://www.w3.org/2000/svg';
   const { MONTHS, WEEKDAYS, monthKey, parseMonthKey, daysInMonth, monthDateKeys,
-    monthsWithData, monthSplit, monthRange, monthPicture, lastCompleteMonth } = window.DaybookMonth;
+    monthsWithData, monthSplit, monthRange, monthPicture, lastCompleteMonth } = window.CandidMonth;
 
   // ── small pieces ───────────────────────────────────────────────────────────
   function svgIcon(kind, size = 12) {
@@ -473,7 +473,7 @@
   }
 
   const WATCH = /^(tracking_|hourly_)|^(categories|productivitySettings|rules|focusHistory|recapSeen)$/;
-  (window.DaybookPages ||= {}).progress = {
+  (window.CandidPages ||= {}).progress = {
     title: 'Progress',
     mount(view) {
       root = el('div', { class: 'page pg-progress' });

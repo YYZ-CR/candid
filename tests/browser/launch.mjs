@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Fixtures and screenshots go to a throwaway folder, never into the repo.
-export const scratch = mkdtempSync(join(tmpdir(), 'daybook-test-'));
+export const scratch = mkdtempSync(join(tmpdir(), 'candid-test-'));
 const { sampleStorage, SAMPLE_CATEGORIES } = await import(pathToFileURL(join(root, 'tools', 'sample-data.mjs')).href);
 const { chromium } = await import(pathToFileURL(join(root, '..', 'productivity-tracker', 'node_modules', 'playwright', 'index.mjs')).href);
 
@@ -21,7 +21,7 @@ function findChromium() {
 }
 
 export async function open({ path, empty = false, mode = 'light', paper = 'linen', width = 1440, height = 900, extra = null, before = null }) {
-  const profile = mkdtempSync(join(tmpdir(), 'daybook-drive-'));
+  const profile = mkdtempSync(join(tmpdir(), 'candid-drive-'));
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: findChromium(), headless: true, ignoreDefaultArgs: ['--disable-extensions'],
     viewport: { width, height }, deviceScaleFactor: 1, args: ['--enable-unsafe-extension-debugging', '--no-sandbox'],
@@ -44,7 +44,7 @@ export async function open({ path, empty = false, mode = 'light', paper = 'linen
   const tab = await ctx.newPage();
   tab.on('console', (m) => { if (m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text())) errors.push(`console: ${m.text()}`); });
   tab.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  await tab.addInitScript((a) => { try { localStorage.setItem('daybook-theme', JSON.stringify(a)); } catch (_) {} }, appearance);
+  await tab.addInitScript((a) => { try { localStorage.setItem('candid-theme', JSON.stringify(a)); } catch (_) {} }, appearance);
   await tab.goto(`chrome-extension://${id}/${path}`);
   await tab.evaluate(() => document.fonts.ready);
   await tab.waitForTimeout(700);

@@ -47,7 +47,7 @@ function findChromium() {
   return undefined;
 }
 
-const profile = mkdtempSync(join(tmpdir(), 'daybook-shot-'));
+const profile = mkdtempSync(join(tmpdir(), 'candid-shot-'));
 // The extension is loaded over CDP (Extensions.loadUnpacked), not with
 // --load-extension: recent Chromium ignores that flag, silently, and CDP also
 // reports WHY a load fails (a missing page named in the manifest, say).
@@ -91,7 +91,7 @@ try {
   tab.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
   tab.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   // The page writes the theme mirror on load; seed it first so the first paint matches.
-  await tab.addInitScript((a) => { try { localStorage.setItem('daybook-theme', JSON.stringify(a)); } catch (_) {} }, appearance);
+  await tab.addInitScript((a) => { try { localStorage.setItem('candid-theme', JSON.stringify(a)); } catch (_) {} }, appearance);
   // Only the page's clock moves; the worker keeps real time.
   if (opt.at) await tab.clock.install({ time: fakeNow });
   if (opt.url) {
