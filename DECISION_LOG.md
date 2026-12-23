@@ -85,6 +85,32 @@
   decides who can open it) and this log. Rejected: leaving both out, as the sibling repo
   tracks them too.
 
+### 23:07 UTC: Spotify and Google Calendar on the new tab *(no commit)*
+- Both use the user's own app (Spotify PKCE, Google token flow), client ID typed in
+  Settings. Rejected: a client ID in the manifest, which would put it in the public repo,
+  and chrome.identity.getAuthToken, which ties Calendar to Chrome's signed-in profile.
+- Calendar shares the rules card behind two text tabs, plus a "Next" line by the totals
+  (Figma "Round 6", option D). Rejected: a side column (built first; the owner found it
+  out of place), events on a ribbon lane (no titles, ambiguous), the next event in the Now
+  card (page scrolls), a calendar card with rules cut to one line (hides which rule).
+- Spotify stays in the top bar; square cover and a progress line. Nothing playing: the
+  Spotify mark, linked to `spotify:`, which opens the app if installed (does nothing if not).
+- Figma's colour variables still hold Round 3 values (white cards), so the Round 6 mocks
+  use the tokens.css hex values directly, as the Tonal mock does. Variables left as they are.
+- Tokens are kept out of exports. Unverified: real sign-in for either service, CORS and
+  Google accepting a chromiumapp.org redirect (tested only against mocked endpoints).
+
+## 2026-12-23
+
+### 09:14 UTC: Spotify mark in every state; Settings guard · (this commit)
+- The top bar always shows Spotify: not connected, nothing playing or no answer is the
+  mark alone, linked to `spotify:`. A failed poll keeps the last good answer on screen.
+  Rejected: hiding the player when not connected (owner: "make sure it shows up in every
+  state"); a not-connected mark that opens Settings (owner asked for the app).
+- Settings shows "reload the extension" in place of the connection cards when
+  `chrome.identity` is missing, after a manifest change before Chrome reloads it.
+  Rejected: nothing, since the whole page failed to load.
+
 ## Open
 - Name: is "Daybook" final?
 - ~~Which old features come across besides tracking, categories and the blocker: tasks and
@@ -93,3 +119,4 @@
 - ~~Rules: do they block the site, or only get checked and marked kept or missed?~~ Checked; blocking per rule.
 - ~~Icon: the ribbon-in-a-square mark is a placeholder drawn in code, not designed.~~ A d, by the owner.
 - Sites: hide the starter-list sites never visited? Today: drop the By hour card?
+- Figma: update the Daybook colour variables to the Tonal values, so new mocks can bind to them?

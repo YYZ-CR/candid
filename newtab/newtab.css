@@ -22,6 +22,31 @@
 .nt-nav { display: flex; gap: 8px; }
 .nt-nav .btn { height: 34px; }
 
+/* Spotify, in the top bar so it never moves the page. */
+.nt-music {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 4px 0 5px;
+  border-radius: var(--radius-pill); background: var(--card);
+}
+.nt-music[hidden] { display: none; }
+.nt-music-art { flex: none; width: 24px; height: 24px; border-radius: 6px; object-fit: cover; background: var(--empty); }
+.nt-music-text { display: flex; flex-direction: column; min-width: 0; max-width: 180px; margin: 0 8px 0 8px; line-height: 13px; }
+.nt-music-title { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-music-artist { font-size: 11px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Nothing playing: the Spotify mark alone, the size of the settings button. */
+.nt-music.is-idle { width: 34px; padding: 0; justify-content: center; }
+.nt-music-logo { display: grid; place-items: center; width: 100%; height: 100%; color: var(--ink); }
+.nt-music-logo:hover { background: var(--empty); }
+/* How far into the track, along the pill's foot. */
+.nt-music-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--prod); transition: width 1s linear; }
+.nt-music-bar.is-paused { background: var(--ink-3); transition: none; }
+.nt-music-btn {
+  flex: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink-2); cursor: pointer;
+}
+.nt-music-btn:hover { background: var(--bg); color: var(--ink); }
+.nt-music-main, .nt-music-main:hover { background: var(--solid); color: var(--on-solid); }
+
 /* The recap offer sits in the top bar's middle, over nothing, so it never
    moves the page when it appears. */
 .nt-recap {
@@ -118,6 +143,28 @@
 /* ── streak ── */
 .nt-streak { display: flex; align-items: center; justify-content: center; gap: 18px; }
 .nt-streak:empty { display: none; }
+
+/* ── Google Calendar: shares the rules card, behind two quiet tabs ── */
+.nt-tabs { display: flex; gap: 14px; }
+.nt-tab { padding: 0; border: 0; background: none; font: inherit; color: var(--ink-3); cursor: pointer; }
+.nt-tab:hover { color: var(--ink-2); }
+.nt-tab[aria-pressed="true"] { color: var(--ink); font-weight: 500; }
+.nt-cal-list { display: flex; flex-direction: column; gap: 2px; }
+.nt-cal-row {
+  display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; align-items: baseline;
+  padding: 6px 8px; margin: 0 -8px; border-radius: 10px; font-size: 13px; color: var(--ink); text-decoration: none;
+}
+.nt-cal-row:hover { background: var(--field); }
+.nt-cal-when { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.nt-cal-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-cal-row.is-done, .nt-cal-row.is-done .nt-cal-when { color: var(--ink-3); }
+.nt-cal-row.is-now { background: var(--prod-tint); }
+.nt-cal-row.is-now .nt-cal-when { color: var(--prod-ink); font-weight: 500; }
+.nt-cal-btn { margin-top: 10px; background: var(--field); }
+
+/* The next event, at the end of today's totals. */
+.nt-next { display: inline-flex; gap: 6px; align-items: baseline; align-self: center; margin-left: auto; min-width: 0; white-space: nowrap; }
+.nt-next-text { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
 
 /* Short windows (1366x768 and the like): tighter rhythm and smaller controls,
    so the idle layout still fits without scrolling. */

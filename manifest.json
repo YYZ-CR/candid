@@ -19,5 +19,6 @@
   "background": { "service_worker": "background.js" },
   "chrome_url_overrides": { "newtab": "newtab/newtab.html" },
   "options_page": "app/app.html",
-  "permissions": ["storage", "tabs", "alarms", "idle", "notifications", "search"]
+  "permissions": ["storage", "tabs", "alarms", "idle", "notifications", "search", "identity"],
+  "host_permissions": ["https://accounts.spotify.com/*", "https://api.spotify.com/*", "https://www.googleapis.com/*"]
 }

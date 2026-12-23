@@ -20,7 +20,7 @@ function findChromium() {
   }
 }
 
-export async function open({ path, empty = false, mode = 'light', paper = 'linen', width = 1440, height = 900, extra = null }) {
+export async function open({ path, empty = false, mode = 'light', paper = 'linen', width = 1440, height = 900, extra = null, before = null }) {
   const profile = mkdtempSync(join(tmpdir(), 'daybook-drive-'));
   const ctx = await chromium.launchPersistentContext(profile, {
     executablePath: findChromium(), headless: true, ignoreDefaultArgs: ['--disable-extensions'],
@@ -38,6 +38,8 @@ export async function open({ path, empty = false, mode = 'light', paper = 'linen
     await chrome.storage.local.clear();
     await chrome.storage.local.set({ ...data, appearance, categories: empty ? categories : { ...categories, ...extraCats }, ...(extra || {}) });
   }, { data, appearance, extraCats: SAMPLE_CATEGORIES, empty, extra });
+  // before(ctx): for routes that must be in place before the page first loads.
+  if (before) await before(ctx);
   const errors = [];
   const tab = await ctx.newPage();
   tab.on('console', (m) => { if (m.type() === 'error' && !/ERR_FILE_NOT_FOUND/.test(m.text())) errors.push(`console: ${m.text()}`); });

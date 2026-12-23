@@ -115,16 +115,17 @@ function renderToday(split, goal, hourly, cats, now) {
       scoreLine(split, goal, ' today'),
       el('span', { class: 'muted small num', text: `${fmtDur(split.total)} tracked` })),
     ribbon,
-    totals(split, 'chip nt-pchip'),
+    totals(split, 'chip nt-pchip', 'nt-totals', nextEvent(now)),
   );
 }
 
-function totals(split, cls, wrap = 'nt-totals') {
+function totals(split, cls, wrap = 'nt-totals', extra = null) {
   const chip = (dot, secs, label) => el('span', { class: cls }, el('i', { class: `dot ${dot}` }), `${fmtDur(secs)} ${label}`);
   return el('div', { class: wrap },
     chip('dot-prod', split.p, 'productive'),
     chip('dot-unprod', split.u, 'distracting'),
-    chip('dot-neut', split.n, 'neutral'));
+    chip('dot-neut', split.n, 'neutral'),
+    extra);
 }
 
 function renderTodayCard(split, goal, hourly, cats, now) {
@@ -182,8 +183,9 @@ function rulePill(rule, status, hourly, cats, now) {
 }
 
 function renderRules(hourly, cats, now) {
-  const rules = (Array.isArray(st.rules) ? st.rules : []).map(sanitizeRule).filter(Boolean);
   const box = $('nt-rules');
+  if (cal && cardTab === 'calendar') { renderCal(box, now); return; }
+  const rules = (Array.isArray(st.rules) ? st.rules : []).map(sanitizeRule).filter(Boolean);
   const rows = [];
   let kept = 0;
   for (const r of rules) {
@@ -195,7 +197,7 @@ function renderRules(hourly, cats, now) {
       el('span', { class: 'nt-row-text', title: text, text }),
       rulePill(r, status, hourly, cats, now)));
   }
-  const head = el('div', { class: 'card-head' }, el('span', { text: 'Rules today' }));
+  const head = cardHead('Rules today');
   if (!rows.length) {
     box.replaceChildren(head,
       el('p', { class: 'faint small nt-empty', text: 'No rules yet. A rule is a promise to yourself, like no youtube.com before noon.' }),
@@ -370,6 +372,194 @@ document.addEventListener('visibilitychange', () => {
   if (dateKey(new Date()) !== today) { load(); loadDays(); } else render();
 });
 
+// ── Spotify ──────────────────────────────────────────────────────────────────
+// A pill in the top bar: the cover, the song, and previous, play or pause, next.
+// In every layout, focus included. With no track to show (not connected,
+// nothing playing, no answer) it is the Spotify mark alone, which opens the app.
+// Polled every few seconds while the tab is shown, since Spotify does not push
+// changes.
+const Spotify = window.DaybookSpotify;
+const ICONS = {
+  previous: '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="1" y="1.2" width="1.6" height="7.6" rx="0.5"/><path d="M9 1.2v7.6L3.2 5z"/></svg>',
+  next: '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1 1.2v7.6L6.8 5z"/><rect x="7.4" y="1.2" width="1.6" height="7.6" rx="0.5"/></svg>',
+  play: '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M2.5 1.2v7.6L8.8 5z"/></svg>',
+  pause: '<svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect x="1.5" y="1" width="2.5" height="8" rx="0.6"/><rect x="6" y="1" width="2.5" height="8" rx="0.6"/></svg>',
+};
+let music = null;        // the last answer from Spotify worth showing
+let musicNote = '';      // a passing line in place of the artist, after a failed press
+let musicTimer = null;
+
+function iconBtn(what, label, cls = '') {
+  const b = el('button', { class: `nt-music-btn ${cls}`, type: 'button', 'aria-label': label, title: label });
+  b.innerHTML = ICONS[what];
+  b.addEventListener('click', () => press(what));
+  return b;
+}
+// Spotify's own mark, as its brand guidelines draw it, in the page's ink.
+const SPOTIFY_LOGO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>';
+
+function paintMusic() {
+  const box = $('nt-music');
+  box.hidden = !music;
+  if (!music) return;
+  box.classList.toggle('is-idle', !!music.idle);
+  if (music.idle) {
+    // Nothing playing anywhere: the mark alone, which opens the Spotify app.
+    const a = el('a', { class: 'nt-music-logo', href: 'spotify:', 'aria-label': 'Open Spotify', title: 'Open Spotify' });
+    a.innerHTML = SPOTIFY_LOGO;
+    box.replaceChildren(a);
+    return;
+  }
+  box.replaceChildren(
+    music.art ? el('img', { class: 'nt-music-art', src: music.art, alt: '' }) : el('i', { class: 'nt-music-art' }),
+    el('span', { class: 'nt-music-text', title: `${music.title}${music.artist ? `, ${music.artist}` : ''}` },
+      el('span', { class: 'nt-music-title', text: music.title }),
+      el('span', { class: 'nt-music-artist', text: musicNote || music.artist })),
+    iconBtn('previous', 'Previous'),
+    music.playing ? iconBtn('pause', 'Pause', 'nt-music-main') : iconBtn('play', 'Play', 'nt-music-main'),
+    iconBtn('next', 'Next'),
+    el('i', { class: `nt-music-bar${music.playing ? '' : ' is-paused'}`, 'aria-hidden': 'true' }));
+  paintBar();
+}
+// The thin line along the pill's foot: how far into the track, run forward
+// between polls while playing.
+function musicPos() { return music.progress + (music.playing ? Date.now() - music.at : 0); }
+function paintBar() {
+  const bar = $('nt-music').querySelector('.nt-music-bar');
+  if (!bar || !music || !music.duration) return;
+  bar.style.width = `${Math.min(100, (musicPos() / music.duration) * 100)}%`;
+}
+setInterval(() => { if (!document.hidden) paintBar(); }, 1000);
+async function pollMusic() {
+  clearTimeout(musicTimer);
+  if (document.hidden) return;
+  const r = await Spotify.nowPlaying();
+  // Always something in the top bar. Not connected, or no answer yet: the
+  // mark, which opens the app. A failed answer keeps the last good one on
+  // screen rather than flickering.
+  if (!r) music = { idle: true };
+  else if (!r.error) music = r;
+  else if (!music) music = { idle: true };
+  paintMusic();
+  if (r) musicTimer = setTimeout(pollMusic, 5000);
+}
+async function press(what) {
+  if (what === 'play' || what === 'pause') {
+    music.progress = musicPos(); music.at = Date.now();
+    music.playing = what === 'play'; paintMusic();
+  }
+  const status = await Spotify.control(what);
+  if (status === 404) musicNote = 'Open Spotify on a device first';
+  else if (status === 403) musicNote = 'Spotify did not allow that';
+  else musicNote = '';
+  // Spotify takes a moment to report the change.
+  clearTimeout(musicTimer);
+  musicTimer = setTimeout(pollMusic, 600);
+  if (musicNote) setTimeout(() => { musicNote = ''; paintMusic(); }, 4000);
+}
+
+// ── Google Calendar ──────────────────────────────────────────────────────────
+// Shares the right-hand card with the rules: two quiet tabs in its head, the
+// choice kept between visits. The next event is also named beside today's
+// totals. Without a calendar connected the card is the rules, as before.
+// Fetched every five minutes; the minute tick moves "now" through the list.
+const Calendar = window.DaybookCalendar;
+let cal = null;          // { events } | { reconnect } | null
+let calAt = 0;
+let calTimer = null;
+let cardTab = localStorage.getItem('daybook-nt-card') === 'rules' ? 'rules' : 'calendar';
+
+function cardHead(title, count) {
+  const head = el('div', { class: 'card-head' });
+  if (!cal) head.append(el('span', { text: title }));
+  else {
+    const tab = (key, label) => {
+      const b = el('button', { class: 'nt-tab', type: 'button', 'aria-pressed': String(cardTab === key), text: label });
+      b.addEventListener('click', () => {
+        cardTab = key;
+        try { localStorage.setItem('daybook-nt-card', key); } catch (_) {}
+        render();
+      });
+      return b;
+    };
+    head.append(el('div', { class: 'nt-tabs', role: 'group', 'aria-label': 'Show in this card' }, tab('calendar', 'Calendar'), tab('rules', 'Rules')));
+  }
+  if (count) head.append(el('span', { class: 'num', text: count }));
+  return head;
+}
+
+// "6 pm", or "6:30 pm" when the minutes matter.
+function shortTime(ms) {
+  const d = new Date(ms);
+  return d.getMinutes() ? timeText(d) : hourLabel(d.getHours());
+}
+function nextEvent(now) {
+  const e = cal?.events?.find((x) => !x.allDay && x.start > now.getTime());
+  if (!e) return null;
+  return el('span', { class: 'nt-next small', title: `${timeText(new Date(e.start))} to ${timeText(new Date(e.end))}, ${e.title}` },
+    el('span', { class: 'faint', text: 'Next' }), el('span', { class: 'nt-next-text', text: `${e.title} at ${shortTime(e.start)}` }));
+}
+
+function renderCal(box, now) {
+  if (cal.reconnect) {
+    const btn = el('button', { class: 'btn nt-cal-btn', type: 'button', text: 'Reconnect' });
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try { await Calendar.connect((await Calendar.read()).clientId); } catch (_) {}
+      loadCal();
+    });
+    box.replaceChildren(cardHead(), el('p', { class: 'faint small nt-empty', text: 'Google wants you to sign in again.' }), btn);
+    return;
+  }
+  const t = now.getTime();
+  let events = cal.events;
+  if (!events.length) {
+    box.replaceChildren(cardHead('', 'nothing today'), el('p', { class: 'faint small nt-empty', text: 'Nothing on your calendar today.' }));
+    return;
+  }
+  // The card shares a row with Now and must not push the page past the
+  // window: past events give way first, then the rest is counted.
+  const room = innerHeight < 820 ? 4 : 5;
+  const isDone = (e) => !e.allDay && e.end <= t;
+  let earlier = 0;
+  while (events.length > room && events.some(isDone)) { events = events.filter((e, i) => i !== events.findIndex(isDone)); earlier++; }
+  const later = Math.max(0, events.length - room);
+  events = events.slice(0, room);
+  const list = el('ul', { class: 'nt-list nt-cal-list' });
+  for (const e of events) {
+    const done = isDone(e);
+    const on = !e.allDay && e.start <= t && t < e.end;
+    const when = e.allDay ? 'All day' : on ? 'Now' : timeText(new Date(e.start));
+    list.append(el('li', null, el('a', { class: `nt-cal-row${done ? ' is-done' : ''}${on ? ' is-now' : ''}`, href: e.link || 'https://calendar.google.com/',
+      target: '_blank', rel: 'noreferrer', title: e.allDay ? e.title : `${timeText(new Date(e.start))} to ${timeText(new Date(e.end))}, ${e.title}` },
+      el('span', { class: 'nt-cal-when num', text: when }),
+      el('span', { class: 'nt-cal-title', text: e.title }))));
+  }
+  const notes = [earlier && `${earlier} earlier`, later && `${later} more later`].filter(Boolean).join(', ');
+  box.replaceChildren(cardHead('', `${cal.events.length} today`), list);
+  if (notes) box.append(el('p', { class: 'faint tiny nt-more', text: notes.charAt(0).toUpperCase() + notes.slice(1) }));
+}
+async function loadCal() {
+  clearTimeout(calTimer);
+  const r = await Calendar.today();
+  if (!r || !r.error) { cal = r; if (st) render(); }
+  calAt = Date.now();
+  if (r) calTimer = setTimeout(loadCal, 5 * 60000);
+}
+
+// Connecting or disconnecting in Settings shows or hides them at once. Token
+// renewals also write these keys, so only a change of connection counts.
+chrome.storage.onChanged.addListener((ch, area) => {
+  if (area !== 'local') return;
+  if (ch.spotify && !!ch.spotify.newValue?.refresh !== !!ch.spotify.oldValue?.refresh) pollMusic();
+  if (ch.gcal && !!ch.gcal.newValue?.on !== !!ch.gcal.oldValue?.on) loadCal();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  pollMusic();
+  if (Date.now() - calAt > 60000) loadCal();
+});
+
 // ── start ────────────────────────────────────────────────────────────────────
 // Paint from storage at once. The flush runs alongside rather than ahead: its
 // write arrives through onChanged a moment later, so the last few seconds of
@@ -382,6 +572,8 @@ flushNow();
   setTimeout(minuteTick, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 20);
 }
 $('nt-search-input').focus();
+pollMusic();
+loadCal();
 
 // The top sites row is fitted to the column's width, so it refits on resize.
 let resizing = null;

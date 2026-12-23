@@ -1,5 +1,5 @@
-// The Settings page: the goal, how the pages look, and the user's data
-// (export, import, clear). Import reads both this extension's backups and the
+// The Settings page: the goal, how the pages look, the Spotify and Google
+// Calendar connections, and the user's data (export, import, clear). Import reads both this extension's backups and the
 // old Parrot Productivity export, and takes only what Daybook has a use for.
 
 (() => {
@@ -25,10 +25,12 @@
   let timer = null;
   let importMsg = null;   // { text, error }
   let confirming = false;
+  const drafts = {};      // client IDs typed but not yet connected, by service
+  const connMsgs = {};    // { text, error } by service
 
   async function render() {
     const my = ++gen;
-    const st = await storageGet(['productivitySettings', 'appearance', 'unlockedPapers']);
+    const st = await storageGet(['productivitySettings', 'appearance', 'unlockedPapers', 'spotify', 'gcal']);
     if (my !== gen || !root) return;
     const focused = document.activeElement?.dataset?.fk;
     root.replaceChildren(build(st));
@@ -39,8 +41,9 @@
     return el('div', { class: 'page settings' },
       el('header', { class: 'page-head' },
         el('div', null, el('h1', { class: 'serif page-title', text: 'Settings' }),
-          el('p', { class: 'page-date muted', text: 'Your goal, how Daybook looks, and your data.' }))),
-      el('div', { class: 'settings-grid' }, goalCard(goalOf(st)), appearanceCard(st), dataCard()));
+          el('p', { class: 'page-date muted', text: 'Your goal, how Daybook looks, connections, and your data.' }))),
+      el('div', { class: 'settings-grid' }, goalCard(goalOf(st)), appearanceCard(st),
+        ...SERVICES.map((sv) => connectionCard(sv, st[sv.key] || {})), dataCard()));
   }
 
   // ── goal ──
@@ -100,6 +103,75 @@
       el('p', { class: 'field-label', text: 'Mode' }), seg,
       el('p', { class: 'field-label', text: 'Paper' }), papers,
       el('p', { class: 'faint small', text: 'New papers unlock with your weekly streak, and stay yours once reached. Each has a night version too.' }));
+  }
+
+  // ── connections ──
+  // Both use the user's own app, so the card shows the one address to register
+  // with it and takes its client ID. Neither needs a secret.
+  const SERVICES = [
+    { key: 'spotify', title: 'Spotify', api: () => window.DaybookSpotify,
+      what: 'Shows what is playing on the new tab, with play, pause and skip. Needs Spotify Premium.',
+      how: ['Create an app at ', ['developer.spotify.com', 'https://developer.spotify.com/dashboard'],
+        ', tick Web API, and add the address below as a redirect URI. Then paste the app\'s client ID here.'],
+      on: 'Connected. The new tab shows what is playing.' },
+    { key: 'gcal', title: 'Google Calendar', api: () => window.DaybookCalendar,
+      what: 'Lists today\'s events on the new tab. Read-only.',
+      how: ['In the ', ['Google Cloud console', 'https://console.cloud.google.com/apis/library/calendar-json.googleapis.com'],
+        ', enable the Google Calendar API, then create an OAuth client of type Web application with the address below as an authorized redirect URI. Then paste its client ID here.'],
+      on: 'Connected. The new tab lists today\'s events.' },
+  ];
+  function connectionCard(sv, saved) {
+    const on = sv.key === 'gcal' ? !!saved.on : !!saved.refresh;
+    const hid = `se-${sv.key}-h`;
+    const m = connMsgs[sv.key];
+    const msg = el('p', { class: `small conn-msg ${m?.error ? 'unprod-ink' : 'muted'}`, role: 'status', text: m?.text || '' });
+    const say = (text, error = false) => { connMsgs[sv.key] = { text, error }; msg.className = `small conn-msg ${error ? 'unprod-ink' : 'muted'}`; msg.textContent = text; };
+    const head = el('div', { class: 'card-head' }, el('h2', { id: hid, class: 'card-title', text: sv.title }),
+      el('span', { class: on ? 'chip chip-prod' : 'chip', text: on ? 'Connected' : 'Not connected' }));
+    const card = el('section', { class: 'card conn-card', 'aria-labelledby': hid }, head,
+      el('p', { class: 'muted small', text: sv.what }));
+    if (on) {
+      card.append(el('div', { class: 'data-row conn-on' }, el('p', { class: 'small', text: sv.on }),
+        el('button', { class: 'btn', type: 'button', 'data-fk': `${sv.key}-off`, text: 'Disconnect',
+          onclick: async () => { connMsgs[sv.key] = null; await sv.api().disconnect(); } })), msg);
+      return card;
+    }
+    // Chrome reads the manifest only when the extension is reloaded, so after an
+    // update that added the identity permission the pages can run without it.
+    if (!chrome.identity) {
+      card.append(el('p', { class: 'small conn-how', text: 'To finish updating Daybook, open chrome://extensions and press its reload button, then come back here.' }));
+      return card;
+    }
+    const uri = chrome.identity.getRedirectURL();
+    const copy = el('button', { class: 'btn', type: 'button', 'data-fk': `${sv.key}-copy`, text: 'Copy',
+      onclick: async () => { await navigator.clipboard.writeText(uri); copy.textContent = 'Copied'; } });
+    const field = el('input', { class: 'field', type: 'text', placeholder: 'Client ID', 'aria-label': `${sv.title} client ID`,
+      autocomplete: 'off', spellcheck: 'false', 'data-fk': `${sv.key}-id`, value: drafts[sv.key] ?? saved.clientId ?? '' });
+    field.addEventListener('input', () => { drafts[sv.key] = field.value; });
+    const go = el('button', { class: 'btn btn-solid', type: 'submit', 'data-fk': `${sv.key}-go`, text: 'Connect' });
+    const form = el('form', { class: 'conn-row' }, field, go);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = field.value.trim();
+      if (!/^[\w.-]+$/.test(id)) { say('Paste the client ID first.', true); field.focus(); return; }
+      go.disabled = true;
+      say(`Waiting for ${sv.title}…`);
+      try {
+        await sv.api().connect(id);
+        drafts[sv.key] = undefined;
+        say('');
+      } catch (err) {
+        say(`Not connected: ${err.message}`, true);
+        go.disabled = false;
+      }
+    });
+    card.append(
+      el('p', { class: 'faint small conn-how' }, ...sv.how.map((x) => Array.isArray(x)
+        ? el('a', { href: x[1], target: '_blank', rel: 'noreferrer', text: x[0] }) : x)),
+      el('p', { class: 'field-label', text: 'Redirect URI' }),
+      el('div', { class: 'conn-row' }, el('code', { class: 'conn-uri', text: uri }), copy),
+      form, msg);
+    return card;
   }
 
   // ── your data ──
@@ -163,6 +235,9 @@
   async function exportData() {
     const all = await chrome.storage.local.get(null);
     delete all._session;
+    // Sign-in tokens are not data, and a backup file is no place for them.
+    delete all.spotify;
+    delete all.gcal;
     const payload = { app: 'daybook', version: 1, exportedAt: new Date().toISOString(), data: all };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
     const a = el('a', { href: url, download: `daybook-backup-${dateKey(new Date())}.json` });
@@ -302,7 +377,7 @@
       importMsg = null;
       confirming = false;
       listener = (ch, area) => {
-        if (area !== 'local' || !['productivitySettings', 'appearance', 'unlockedPapers'].some((k) => k in ch)) return;
+        if (area !== 'local' || !['productivitySettings', 'appearance', 'unlockedPapers', 'spotify', 'gcal'].some((k) => k in ch)) return;
         clearTimeout(timer);
         timer = setTimeout(render, 50);
       };

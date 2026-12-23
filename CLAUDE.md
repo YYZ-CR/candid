@@ -34,6 +34,18 @@ Figma: https://www.figma.com/design/bRXuOLBcKWxmgze7p12PJj
 - **Blocked page**: always offers "Allow 5 minutes". There is no strict mode.
 - **Year grid** (one square per day, shaded by productive hours) and a **monthly recap**
   (tap-through slides for the previous month).
+- **Spotify** (optional): the new tab's top bar shows what is playing, with previous,
+  play or pause, next, and a progress line. It shows in every layout, focus included; with
+  no track to show (not connected, nothing playing, no answer) it is the Spotify mark
+  alone, linked to `spotify:`. Needs Premium. `lib/spotify.js`, PKCE with the user's own client ID.
+- **Google Calendar** (optional, read-only): today's events from the calendars shown in
+  Google Calendar. They share the new tab's rules card behind two text tabs (the open one
+  kept in `localStorage` as `daybook-nt-card`), and the next event is named beside today's
+  totals. Not connected, the card is "Rules today" as before. `lib/gcal.js`, Google's token
+  flow with the user's own web client ID; renewed hidden while signed in to Google.
+- Both are connected in Settings, which shows the redirect URI to register
+  (`chrome.identity.getRedirectURL()`). Design: Figma page "Round 6: Spotify and calendar"
+  (option D and the Spotify row are the chosen ones).
 - **Toolbar icon**: a d on a rounded square coloured by today: plain ink under 10 scored
   minutes, green at the goal, amber within 15 points below it, terracotta further below.
   The tooltip gives the figure. `ICON_D` / `ICON_TONES` / `iconTone()` in `lib/core.js`
@@ -49,6 +61,8 @@ Figma: https://www.figma.com/design/bRXuOLBcKWxmgze7p12PJj
   page; use what is there instead of re-implementing it. The month helpers the
   Progress tiles and the recap share are `window.DaybookMonth`, wrapped so their names
   stay out of the global scope (classic scripts share one, and a repeated `const` throws).
+  `lib/spotify.js` and `lib/gcal.js` follow the same pattern (`window.DaybookSpotify`,
+  `window.DaybookCalendar`) and are loaded by the new tab and the app, after `lib/ui.js`.
 - **No native `<select>`, number spinner or `<datalist>`.** They open the system's own
   menu, which ignores the paper and the mode. Use `dropdown()`, `stepper()` and
   `suggestions()` from `lib/ui.js`, or a `.seg` switch for two to four choices.
@@ -74,9 +88,12 @@ Figma: https://www.figma.com/design/bRXuOLBcKWxmgze7p12PJj
 | `overrides` | `{ domain: expiryMs }` |
 | `unlockedPapers` | `['linen', ...]` |
 | `recapSeen` | `'YYYY-MM'` of the last recap opened |
+| `spotify` | `{ clientId, access, refresh, expires }`; tokens absent when not connected |
+| `gcal` | `{ clientId, on, access, expires, hint }`; `hint` is the account, for renewals |
 | `_session` | the worker's in-flight session; pages never touch it |
 
 The first five keep the old extension's shapes, so an old JSON export imports as a copy.
+Export leaves out `_session`, `spotify` and `gcal`: sign-in tokens never go in a backup file.
 
 ## Messages to the worker
 `FLUSH_NOW` (write the session in progress), `FOCUS_START { name, minutes, allowlist }`,
@@ -89,7 +106,10 @@ Pages change focus sessions only through these; everything else they write direc
   `import` (an old Parrot backup, twice, never summing a day; export; clear), `ui` (the
   app's navigation and pages), `controls` (the dropdown, stepper and suggestions, by mouse
   and keyboard, and the rule they save), `icon` (the live toolbar icon's tone, tooltip and
-  pixels as today changes).
+  pixels as today changes), `connect` (Spotify and Google Calendar against mocked endpoints:
+  token refresh, controls, today's events, the shared card's tabs, export without tokens,
+  disconnecting; `SHOTS=<folder>` saves screenshots). `open({ before })` in `launch.mjs`
+  sets routes before the page first loads, so no request reaches a real service.
 - `node tools/shot.mjs <page> <out.png> [--mode=night] [--paper=fog] [--focus] [--empty]
   [--at=16:42] [--url=https://...]` screenshots the real extension with a year of sample
   data (`tools/sample-data.mjs`). `--at` fixes the page's clock, so a daytime state can be

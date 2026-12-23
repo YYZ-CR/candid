@@ -128,8 +128,21 @@ ul.site-list, ul.session-list, ul.unsorted-list, ul.your-list { list-style: none
 .data-row, .clear-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .data-actions, .clear-actions { display: flex; gap: 8px; flex: none; }
 .clear-title { font-weight: 500; }
-.data-msg { min-height: 1.45em; margin-top: 10px !important; }
+.data-msg, .conn-msg { min-height: 1.45em; margin-top: 10px !important; }
 .btn-delete { background: var(--unprod-ink); color: var(--bg); }
+
+/* Spotify and Google Calendar: the address to register, then the client ID. */
+.conn-card .card-head .chip { height: 22px; font-size: 11px; }
+.conn-how { margin: 8px 0 14px !important; }
+.conn-how a { color: var(--ink-2); }
+.conn-row { display: flex; align-items: center; gap: 8px; }
+.conn-row + .conn-row, .conn-card form.conn-row { margin-top: 10px; }
+.conn-row .field { flex: 1; }
+.conn-uri {
+  flex: 1; min-width: 0; height: 36px; padding: 0 14px; display: flex; align-items: center; overflow-x: auto; white-space: nowrap;
+  border-radius: var(--radius-pill); background: var(--field); font: 12px/1 ui-monospace, Consolas, monospace; color: var(--ink-2); user-select: all;
+}
+.conn-on { margin-top: 12px; }
 
 @media (max-width: 980px) {
   .shell { width: calc(100% - 48px); }
